@@ -649,18 +649,26 @@ export class Graph extends React.Component {
     }
   }
 
+  /** Returns a copy of the current state with shallow copied fields:
+   *    highlightedNodesDeps, boolsStatus, edgesStatus, nodesStatus
+   */
+  createStateCopy = state => {
+    const copy = { ...state }
+    const highlightedNodesDepsCopy = [...state.highlightedNodesDeps]
+    copy.highlightedNodesDeps = highlightedNodesDepsCopy
+    const boolsStatusCopy = { ...state.boolsStatus }
+    copy.boolsStatus = boolsStatusCopy
+    const edgesStatusCopy = { ...state.edgesStatus }
+    copy.edgesStatus = edgesStatusCopy
+    const nodesStatusCopy = { ...state.nodesStatus }
+    copy.nodesStatus = nodesStatusCopy
+    return copy
+  }
+
   /** Controls the selection and deselection of a node by switching states and updating the graph */
   handleToggleSelection = nodeId => {
     this.setState(prevState => {
-      const copy = { ...prevState }
-      const highlightedNodesDepsCopy = [...prevState.highlightedNodesDeps]
-      copy.highlightedNodesDeps = highlightedNodesDepsCopy
-      const boolsStatusCopy = { ...prevState.boolsStatus }
-      copy.boolsStatus = boolsStatusCopy
-      const edgesStatusCopy = { ...prevState.edgesStatus }
-      copy.edgesStatus = edgesStatusCopy
-      const nodesStatusCopy = { ...prevState.nodesStatus }
-      copy.nodesStatus = nodesStatusCopy
+      const copy = this.createStateCopy(prevState)
       return toggleSelection(copy, nodeId)
     })
   }
@@ -668,15 +676,7 @@ export class Graph extends React.Component {
   /** Sets the status of all missing prerequisites to 'missing' */
   handleFocusPrereqs = nodeId => {
     this.setState(prevState => {
-      const copy = { ...prevState }
-      const boolsStatusCopy = { ...prevState.boolsStatus }
-      copy.boolsStatus = boolsStatusCopy
-      const edgesStatusCopy = { ...prevState.edgesStatus }
-      copy.edgesStatus = edgesStatusCopy
-      const nodesStatusCopy = { ...prevState.nodesStatus }
-      copy.nodesStatus = nodesStatusCopy
-      const highlightedNodesDepsCopy = [...prevState.highlightedNodesDeps]
-      copy.highlightedNodesDeps = highlightedNodesDepsCopy
+      const copy = this.createStateCopy(prevState)
       return focusPrereqs(copy, nodeId)
     })
   }
@@ -687,15 +687,7 @@ export class Graph extends React.Component {
    */
   handleUnfocusPrereqs = nodeId => {
     this.setState(prevState => {
-      const copy = { ...prevState }
-      const highlightedNodesDepsCopy = [...prevState.highlightedNodesDeps]
-      copy.highlightedNodesDeps = highlightedNodesDepsCopy
-      const boolsStatusCopy = { ...prevState.boolsStatus }
-      copy.boolsStatus = boolsStatusCopy
-      const edgesStatusCopy = { ...prevState.edgesStatus }
-      copy.edgesStatus = edgesStatusCopy
-      const nodesStatusCopy = { ...prevState.nodesStatus }
-      copy.nodesStatus = nodesStatusCopy
+      const copy = this.createStateCopy(prevState)
       return unfocusPrereqs(copy, nodeId)
     })
   }
