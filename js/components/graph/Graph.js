@@ -18,6 +18,7 @@ import {
   computeEdgeStatus,
   totalSelectedCredits,
   focusPrereqs,
+  unfocusPrereqs,
 } from "./graphState"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
@@ -288,7 +289,7 @@ export class Graph extends React.Component {
       throw new Error("Invalid Element Type!")
     }
 
-    this.unfocusPrereqs(courseId)
+    this.handleUnfocusPrereqs(courseId)
 
     const timeout = setTimeout(() => {
       if (!this.state.isMouseOnInfoBox && !this.state.isMouseOnNode) {
@@ -828,19 +829,6 @@ export class Graph extends React.Component {
     )
   }
 
-  /**
-   * Remove the focus preqrequisites if the focus is unselected.
-   */
-  unfocusPrereqsBool = boolId => {
-    this.updateNodeBool(boolId)
-    const parents = this.state.connections.parents[boolId]
-    parents.forEach(node => {
-      this.state.nodesStatus[node]
-        ? this.unfocusPrereqs(node)
-        : this.unfocusPrereqsBool(node)
-    })
-  }
-
   /** Sets the status of all missing prerequisites to 'missing' */
   handleFocusPrereqs = nodeId => {
     this.setState(prevState => {
@@ -861,34 +849,14 @@ export class Graph extends React.Component {
    * Resets 'missing' nodes and edges to the previous statuses:
    *  active, inactive, overridden, takeable
    */
-  unfocusPrereqs = nodeId => {
-    this.highlightDependencies([])
-    this.updateNode(nodeId, false)
-    const parents = this.state.connections.parents[nodeId]
-    const inEdges = this.state.connections.inEdges[nodeId]
-    parents?.forEach(node => {
-      if (typeof node === "string") {
-        this.state.nodesStatus[node]
-          ? this.unfocusPrereqs(node)
-          : this.unfocusPrereqsBool(node)
-      } else {
-        node.forEach(n => {
-          this.state.nodesStatus[n]
-            ? this.unfocusPrereqs(n)
-            : this.unfocusPrereqsBool(n)
-        })
-      }
-    })
-    inEdges?.forEach(edge => {
-      if (this.state.edgesStatus[edge] === "missing") {
-        const currentEdge = this.state.edgesJSON[edge]
-        this.updateEdgeStatus(
-          undefined,
-          currentEdge.id_,
-          currentEdge.source,
-          currentEdge.target
-        )
-      }
+  handleUnfocusPrereqs = nodeId => {
+    this.setState(prevState => {
+      const copy = { ...prevState }
+      const highlightedNodesDepsCopy = { ...prevState.highlightedNodesDeps }
+      copy.highlightedNodesDeps = highlightedNodesDepsCopy
+      const edgesStatusCopy = { ...prevState.edgesStatus }
+      copy.edgesStatus = edgesStatusCopy
+      return unfocusPrereqs(copy, nodeId)
     })
   }
 

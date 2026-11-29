@@ -260,3 +260,44 @@ export function focusPrereqs(state: GraphState, nodeId: string): GraphState {
   })
   return state
 }
+
+/**
+ * Remove the focus preqrequisites if the focus is unselected.
+ */
+export function unfocusPrereqsBool(state: GraphState, boolId: string) {
+  this.updateNodeBool(boolId) // update the upstream calls copy (include unfocusPrereqs)
+  const parents = state.connections.parents[boolId]
+  parents.forEach(node => {
+    state.nodesStatus[node]
+      ? unfocusPrereqs(state, node)
+      : unfocusPrereqsBool(state, node)
+  })
+}
+
+/**
+ * Resets 'missing' nodes and edges to the previous statuses:
+ *  active, inactive, overridden, takeable
+ */
+export function unfocusPrereqs(state: GraphState, nodeId: string) {
+  state.highlightedNodesDeps = []
+  this.updateNode(nodeId, false) // update the upstream calls copy (include unfocusPrereqsBool)
+  const parents = state.connections.parents[nodeId]
+  const inEdges = state.connections.inEdges[nodeId]
+  parents?.forEach(node => {
+    if (typeof node === "string") {
+      state.nodesStatus[node]
+        ? unfocusPrereqs(state, node)
+        : unfocusPrereqsBool(state, node)
+    }
+  })
+  inEdges?.forEach(edge => {
+    if (state.edgesStatus[edge] === "missing") {
+      const currentEdge = state.edgesJSON[edge]
+      state.edgesStatus[edge] = computeEdgeStatus(
+        state,
+        currentEdge.source,
+        currentEdge.target
+      )
+    }
+  })
+}
