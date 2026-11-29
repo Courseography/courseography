@@ -113,11 +113,14 @@ describe("test that export modal displays correct content for graph and grid pag
   })
 
   describe("when a download fails", () => {
-    // Loads the image successfully but fails the request to `failingUrl`
-    const failRequestsTo = failingUrl =>
+    // Fails the requests to `failingUrls` and lets every other request succeed
+    const failRequestsTo = (...failingUrls) =>
       jest.fn(({ url, success, error }) =>
-        url === failingUrl ? error() : success("aW1hZ2U=")
+        failingUrls.includes(url) ? error() : success("aW1hZ2U=")
       )
+
+    const alertMessages = () =>
+      screen.queryAllByRole("alert").map(alert => alert.textContent)
 
     // jsdom can't follow the data URI link that a successful download clicks
     beforeEach(() => {
@@ -167,17 +170,33 @@ describe("test that export modal displays correct content for graph and grid pag
       expect(screen.queryByRole("img")).not.toBeNull()
     })
 
-    it("shows both error messages when the image and the download both fail", async () => {
+    it("shows each download's error message under its own link", async () => {
+      global.$.ajax = failRequestsTo("/calendar")
+      render(<ExportModal page="grid" session="fall" open={true} />)
+      fireEvent.click(await screen.findByText("Download timetable as ICS"))
+
+      const alert = await screen.findByRole("alert")
+      const pdfLink = screen.getByText("Download PDF")
+      // The ICS error comes before the PDF link in the document
+      expect(
+        alert.compareDocumentPosition(pdfLink) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    })
+
+    it("shows every error message when the image and both downloads fail", async () => {
       global.$.ajax = jest.fn(({ error }) => error())
       render(<ExportModal page="grid" session="fall" open={true} />)
       await screen.findByRole("alert")
       fireEvent.click(screen.getByText("Download timetable as ICS"))
+      fireEvent.click(screen.getByText("Download PDF"))
 
-      const alerts = await screen.findAllByRole("alert")
-      expect(alerts.map(alert => alert.textContent)).toEqual([
-        "The calendar file could not be generated. Please try again.",
-        "The timetable image could not be generated. Please try again.",
-      ])
+      await waitFor(() =>
+        expect(alertMessages()).toEqual([
+          "The calendar file could not be generated. Please try again.",
+          "The PDF could not be generated. Please try again.",
+          "The timetable image could not be generated. Please try again.",
+        ])
+      )
       expect(screen.queryByRole("img")).toBeNull()
     })
 
@@ -193,14 +212,34 @@ describe("test that export modal displays correct content for graph and grid pag
       await waitFor(() => expect(screen.queryByRole("alert")).toBeNull())
     })
 
-    it("clears the error message when the modal is reopened", async () => {
-      global.$.ajax = failRequestsTo("/timetable-pdf")
-      const { rerender } = render(<ExportModal page="graph" open={true} />)
-      fireEvent.click(await screen.findByText("Download PDF"))
-      await screen.findByRole("alert")
+    it("only clears the error message of the download that succeeds", async () => {
+      global.$.ajax = failRequestsTo("/calendar", "/timetable-pdf")
+      render(<ExportModal page="grid" session="fall" open={true} />)
+      fireEvent.click(await screen.findByText("Download timetable as ICS"))
+      fireEvent.click(screen.getByText("Download PDF"))
+      await waitFor(() => expect(alertMessages()).toHaveLength(2))
 
-      rerender(<ExportModal page="graph" open={false} />)
-      rerender(<ExportModal page="graph" open={true} />)
+      global.$.ajax = failRequestsTo("/timetable-pdf")
+      fireEvent.click(screen.getByText("Download timetable as ICS"))
+
+      await waitFor(() =>
+        expect(alertMessages()).toEqual([
+          "The PDF could not be generated. Please try again.",
+        ])
+      )
+    })
+
+    it("clears the error messages when the modal is reopened", async () => {
+      global.$.ajax = failRequestsTo("/calendar", "/timetable-pdf")
+      const { rerender } = render(
+        <ExportModal page="grid" session="fall" open={true} />
+      )
+      fireEvent.click(await screen.findByText("Download timetable as ICS"))
+      fireEvent.click(screen.getByText("Download PDF"))
+      await waitFor(() => expect(alertMessages()).toHaveLength(2))
+
+      rerender(<ExportModal page="grid" session="fall" open={false} />)
+      rerender(<ExportModal page="grid" session="fall" open={true} />)
 
       await screen.findByRole("img")
       expect(screen.queryByRole("alert")).toBeNull()
