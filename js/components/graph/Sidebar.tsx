@@ -149,7 +149,11 @@ export default function Sidebar({
       onWheel={e => e.stopPropagation()}
     >
       {renderFCE()}
-      <div className="sidebar-dropdown" data-testid="test-sidebar">
+      <div
+        id="sidebar-dropdown"
+        className="sidebar-dropdown"
+        data-testid="test-sidebar"
+      >
         <div>
           <label htmlFor="header-search">
             {/* For text to speech purposes */}
@@ -176,13 +180,17 @@ export default function Sidebar({
           Reset Selections
         </button>
       </div>
-      <div
+      <button
+        type="button"
         className="sidebar-button"
         onClick={() => toggleSidebar()}
+        aria-label="Course sidebar"
+        aria-expanded={!collapsed}
+        aria-controls="sidebar-dropdown"
         data-testid="test-sidebar-button"
       >
-        <img id="sidebar-icon" src="/static/res/ico/sidebar.png" />
-      </div>
+        <img id="sidebar-icon" src="/static/res/ico/sidebar.png" alt="" />
+      </button>
     </div>
   )
 }
