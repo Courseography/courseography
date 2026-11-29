@@ -325,6 +325,7 @@ export function toggleSelection(state: GraphState, nodeId: string) {
   nodesStatusEntry.selected = !nodesStatusEntry.selected
   state.nodesStatus[nodeId] = nodesStatusEntry
   updateNode(state, nodeId, true)
+  return state
 }
 
 /**

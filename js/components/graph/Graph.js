@@ -653,7 +653,7 @@ export class Graph extends React.Component {
   handleToggleSelection = nodeId => {
     this.setState(prevState => {
       const copy = { ...prevState }
-      const highlightedNodesDepsCopy = { ...prevState.highlightedNodesDeps }
+      const highlightedNodesDepsCopy = [...prevState.highlightedNodesDeps]
       copy.highlightedNodesDeps = highlightedNodesDepsCopy
       const boolsStatusCopy = { ...prevState.boolsStatus }
       copy.boolsStatus = boolsStatusCopy
@@ -688,7 +688,7 @@ export class Graph extends React.Component {
   handleUnfocusPrereqs = nodeId => {
     this.setState(prevState => {
       const copy = { ...prevState }
-      const highlightedNodesDepsCopy = { ...prevState.highlightedNodesDeps }
+      const highlightedNodesDepsCopy = [...prevState.highlightedNodesDeps]
       copy.highlightedNodesDeps = highlightedNodesDepsCopy
       const boolsStatusCopy = { ...prevState.boolsStatus }
       copy.boolsStatus = boolsStatusCopy
