@@ -1,5 +1,5 @@
 import React from "react"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
 import { ExportModal } from "../export"
 
 describe("test that export modal displays correct content for graph and grid pages", () => {
@@ -104,6 +104,83 @@ describe("test that export modal displays correct content for graph and grid pag
       await screen.findByRole("alert")
 
       global.$.ajax = jest.fn(({ success }) => success("aW1hZ2U="))
+      rerender(<ExportModal page="graph" open={false} />)
+      rerender(<ExportModal page="graph" open={true} />)
+
+      await screen.findByRole("img")
+      expect(screen.queryByRole("alert")).toBeNull()
+    })
+  })
+
+  describe("when a download fails", () => {
+    // Loads the image successfully but fails the request to `failingUrl`
+    const failRequestsTo = failingUrl =>
+      jest.fn(({ url, success, error }) =>
+        url === failingUrl ? error() : success("aW1hZ2U=")
+      )
+
+    // jsdom can't follow the data URI link that a successful download clicks
+    beforeEach(() => {
+      jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it("shows an error message when the PDF download fails on the graph page", async () => {
+      global.$.ajax = failRequestsTo("/timetable-pdf")
+      render(<ExportModal page="graph" open={true} />)
+      fireEvent.click(await screen.findByText("Download PDF"))
+
+      const alert = await screen.findByRole("alert")
+      expect(alert.textContent).toBe(
+        "The PDF could not be generated. Please try again."
+      )
+      expect(screen.getByRole("img")).not.toBeNull()
+    })
+
+    it("shows an error message when the PDF download fails on the grid page", async () => {
+      global.$.ajax = failRequestsTo("/timetable-pdf")
+      render(<ExportModal page="grid" session="fall" open={true} />)
+      fireEvent.click(await screen.findByText("Download PDF"))
+
+      const alert = await screen.findByRole("alert")
+      expect(alert.textContent).toBe(
+        "The PDF could not be generated. Please try again."
+      )
+    })
+
+    it("shows an error message when the ICS download fails", async () => {
+      global.$.ajax = failRequestsTo("/calendar")
+      render(<ExportModal page="grid" session="fall" open={true} />)
+      fireEvent.click(await screen.findByText("Download timetable as ICS"))
+
+      const alert = await screen.findByRole("alert")
+      expect(alert.textContent).toBe(
+        "The calendar file could not be generated. Please try again."
+      )
+      expect(screen.getByRole("img")).not.toBeNull()
+    })
+
+    it("clears the error message once a download succeeds", async () => {
+      global.$.ajax = failRequestsTo("/timetable-pdf")
+      render(<ExportModal page="graph" open={true} />)
+      fireEvent.click(await screen.findByText("Download PDF"))
+      await screen.findByRole("alert")
+
+      global.$.ajax = jest.fn(({ success }) => success("aW1hZ2U="))
+      fireEvent.click(screen.getByText("Download PDF"))
+
+      await waitFor(() => expect(screen.queryByRole("alert")).toBeNull())
+    })
+
+    it("clears the error message when the modal is reopened", async () => {
+      global.$.ajax = failRequestsTo("/timetable-pdf")
+      const { rerender } = render(<ExportModal page="graph" open={true} />)
+      fireEvent.click(await screen.findByText("Download PDF"))
+      await screen.findByRole("alert")
+
       rerender(<ExportModal page="graph" open={false} />)
       rerender(<ExportModal page="graph" open={true} />)
 

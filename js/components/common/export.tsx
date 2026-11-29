@@ -28,6 +28,7 @@ export function ExportModal({
 }: ExportModalProps) {
   const [data, setData] = useState("")
   const [error, setError] = useState("")
+  const [downloadError, setDownloadError] = useState("")
   const [otherSession, setOtherSession] = useState("Spring")
 
   const getGraphImage = () => {
@@ -104,6 +105,7 @@ export function ExportModal({
   // Fetch a fresh image each time the modal is opened
   useEffect(() => {
     if (open) {
+      setDownloadError("")
       getImage()
     }
   }, [open])
@@ -116,7 +118,12 @@ export function ExportModal({
         isOpen={open ?? false}
         onRequestClose={onRequestClose}
       >
-        <GraphImage data={data} error={error} />
+        <GraphImage
+          data={data}
+          error={error}
+          downloadError={downloadError}
+          setDownloadError={setDownloadError}
+        />
       </ReactModal>
     )
   } else {
@@ -127,13 +134,19 @@ export function ExportModal({
         isOpen={open ?? false}
         onRequestClose={onRequestClose}
       >
-        <GridImage data={data} error={error} toggleSession={toggleSession} />
+        <GridImage
+          data={data}
+          error={error}
+          downloadError={downloadError}
+          setDownloadError={setDownloadError}
+          toggleSession={toggleSession}
+        />
       </ReactModal>
     )
   }
 }
 
-function getCalendar() {
+function getCalendar(setDownloadError: (error: string) => void) {
   const allCourses: SelectedLecture[] =
     JSON.parse(localStorage.getItem("selectedLectures") ?? "null") || []
   const courseData = allCourses.map(
@@ -151,14 +164,15 @@ function getCalendar() {
       document.body.appendChild(downloadLink)
       downloadLink.click()
       document.body.removeChild(downloadLink)
+      setDownloadError("")
     },
     error: function () {
-      throw "No calendar avaiable"
+      setDownloadError("The calendar file could not be generated. Please try again.")
     },
   })
 }
 
-function getPDF() {
+function getPDF(setDownloadError: (error: string) => void) {
   const necessaryLS: Record<string, string | null> = {}
   for (const elem in localStorage) {
     if (!Object.prototype.hasOwnProperty.call(localStorage, elem)) {
@@ -197,23 +211,24 @@ function getPDF() {
       document.body.appendChild(downloadLink)
       downloadLink.click()
       document.body.removeChild(downloadLink)
+      setDownloadError("")
     },
     error: function () {
-      throw "No pdf generated"
+      setDownloadError("The PDF could not be generated. Please try again.")
     },
   })
 }
 
-interface ImageErrorProps {
+interface ExportErrorProps {
   error: string
 }
 
-function ImageError({ error }: ImageErrorProps) {
+function ExportError({ error }: ExportErrorProps) {
   if (!error) {
     return null
   }
   return (
-    <p className="export-image-error" role="alert">
+    <p className="export-error" role="alert">
       {error}
     </p>
   )
@@ -222,17 +237,20 @@ function ImageError({ error }: ImageErrorProps) {
 interface GraphImageProps {
   data: string
   error: string
+  downloadError: string
+  setDownloadError: (error: string) => void
 }
 
-function GraphImage({ data, error }: GraphImageProps) {
+function GraphImage({ data, error, downloadError, setDownloadError }: GraphImageProps) {
   return (
     <div>
       <div className="modal-header">Export</div>
       <div className="modal-body">
-        <a onClick={getPDF} href="#">
+        <a onClick={() => getPDF(setDownloadError)} href="#">
           Download PDF
         </a>
-        <ImageError error={error} />
+        <ExportError error={downloadError} />
+        <ExportError error={error} />
         <div>{data && <img id="post-image" src={data} />}</div>
       </div>
     </div>
@@ -242,22 +260,31 @@ function GraphImage({ data, error }: GraphImageProps) {
 interface GridImageProps {
   data: string
   error: string
+  downloadError: string
+  setDownloadError: (error: string) => void
   toggleSession: () => void
 }
 
-function GridImage({ data, error, toggleSession }: GridImageProps) {
+function GridImage({
+  data,
+  error,
+  downloadError,
+  setDownloadError,
+  toggleSession,
+}: GridImageProps) {
   return (
     <div>
       <div className="modal-header">Export</div>
       <div className="modal-body">
-        <a onClick={getCalendar} href="#">
+        <a onClick={() => getCalendar(setDownloadError)} href="#">
           Download timetable as ICS
         </a>
         <br />
-        <a onClick={getPDF} href="#">
+        <a onClick={() => getPDF(setDownloadError)} href="#">
           Download PDF
         </a>
-        <ImageError error={error} />
+        <ExportError error={downloadError} />
+        <ExportError error={error} />
         <div>{data && <img id="post-image" src={data} />}</div>
         <button
           type="button"
