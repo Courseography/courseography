@@ -209,9 +209,26 @@ export function totalSelectedCredits(state: GraphState): number {
 }
 
 /**
+ * Update the status of the Edge, based on the status of the Node/Bool it points from/to.
+ */
+export function updateEdgeStatus(
+  state: GraphState,
+  status: "missing" | "inactive" | "takeable" | "active" | undefined,
+  edgeID: string,
+  source: string,
+  target: string
+): GraphState {
+  if (!status) {
+    status = computeEdgeStatus(state, source, target)
+  }
+  state.edgesStatus[edgeID] = status
+  return state
+}
+
+/**
  * Update the Bool's state at any moment given the prereqs and current state.
  */
-export function updateNodeBool(state: GraphState, boolId: string) {
+export function updateNodeBool(state: GraphState, boolId: string): GraphState {
   const newState = computeBoolStatus(state, boolId)
   const childs = state.connections.children[boolId]
   const inEdges = state.connections.inEdges[boolId]
@@ -226,8 +243,10 @@ export function updateNodeBool(state: GraphState, boolId: string) {
   const allEdges = outEdges.concat(inEdges)
   allEdges.forEach(edge => {
     const currentEdge = state.edgesJSON[edge]
-    state.edgesStatus[edge] = computeEdgeStatus(
+    updateEdgeStatus(
       state,
+      undefined,
+      currentEdge.id_,
       currentEdge.source,
       currentEdge.target
     )
@@ -239,7 +258,11 @@ export function updateNodeBool(state: GraphState, boolId: string) {
  * Update the state/status of a node (and its children/edges).
  * @param recursive whether we should recurse on its children
  */
-export function updateNode(state: GraphState, nodeId: string, recursive: boolean) {
+export function updateNode(
+  state: GraphState,
+  nodeId: string,
+  recursive: boolean
+): GraphState {
   const newState = computeNodeStatus(state, nodeId)
 
   const childs = state.connections.children[nodeId]
@@ -267,8 +290,10 @@ export function updateNode(state: GraphState, nodeId: string, recursive: boolean
 
     allEdges.forEach(edge => {
       const currentEdge = state.edgesJSON[edge]
-      state.edgesStatus[edge] = computeEdgeStatus(
+      updateEdgeStatus(
         state,
+        undefined,
+        currentEdge.id_,
         currentEdge.source,
         currentEdge.target
       )
@@ -295,8 +320,10 @@ export function updateNode(state: GraphState, nodeId: string, recursive: boolean
     })
     allEdges.forEach(edge => {
       const currentEdge = state.edgesJSON[edge]
-      state.edgesStatus[edge] = computeEdgeStatus(
+      updateEdgeStatus(
         state,
+        undefined,
+        currentEdge.id_,
         currentEdge.source,
         currentEdge.target
       )
@@ -308,8 +335,10 @@ export function updateNode(state: GraphState, nodeId: string, recursive: boolean
 
     allEdges.forEach(edge => {
       const currentEdge = state.edgesJSON[edge]
-      state.edgesStatus[edge] = computeEdgeStatus(
+      updateEdgeStatus(
         state,
+        undefined,
+        currentEdge.id_,
         currentEdge.source,
         currentEdge.target
       )
@@ -320,7 +349,7 @@ export function updateNode(state: GraphState, nodeId: string, recursive: boolean
 }
 
 /** Controls the selection and deselection of a node by switching states and updating the graph */
-export function toggleSelection(state: GraphState, nodeId: string) {
+export function toggleSelection(state: GraphState, nodeId: string): GraphState {
   const nodesStatusEntry = { ...state.nodesStatus[nodeId] }
   nodesStatusEntry.selected = !nodesStatusEntry.selected
   state.nodesStatus[nodeId] = nodesStatusEntry
@@ -343,7 +372,13 @@ export function focusPrereqsBool(state: GraphState, boolId: string): GraphState 
   inEdges?.forEach(edge => {
     const currentEdge = state.edgesJSON[edge]
     if (!isSelected(state, currentEdge.source)) {
-      state.edgesStatus[currentEdge.id_] = "missing"
+      updateEdgeStatus(
+        state,
+        "missing",
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
     }
   })
   parents?.forEach(node => {
@@ -372,7 +407,13 @@ export function focusPrereqs(state: GraphState, nodeId: string): GraphState {
   inEdges?.forEach(edge => {
     const currentEdge = state.edgesJSON[edge]
     if (!isSelected(state, currentEdge.source)) {
-      state.edgesStatus[currentEdge.id_] = "missing"
+      updateEdgeStatus(
+        state,
+        "missing",
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
     }
   })
   parents?.forEach(node => {
@@ -384,7 +425,7 @@ export function focusPrereqs(state: GraphState, nodeId: string): GraphState {
 /**
  * Remove the focus preqrequisites if the focus is unselected.
  */
-export function unfocusPrereqsBool(state: GraphState, boolId: string) {
+export function unfocusPrereqsBool(state: GraphState, boolId: string): GraphState {
   updateNodeBool(state, boolId)
   const parents = state.connections.parents[boolId]
   parents.forEach(node => {
@@ -399,7 +440,7 @@ export function unfocusPrereqsBool(state: GraphState, boolId: string) {
  * Resets 'missing' nodes and edges to the previous statuses:
  *  active, inactive, overridden, takeable
  */
-export function unfocusPrereqs(state: GraphState, nodeId: string) {
+export function unfocusPrereqs(state: GraphState, nodeId: string): GraphState {
   state.highlightedNodesDeps = []
   updateNode(state, nodeId, false)
   const parents = state.connections.parents[nodeId]
@@ -412,8 +453,10 @@ export function unfocusPrereqs(state: GraphState, nodeId: string) {
   inEdges?.forEach(edge => {
     if (state.edgesStatus[edge] === "missing") {
       const currentEdge = state.edgesJSON[edge]
-      state.edgesStatus[edge] = computeEdgeStatus(
+      updateEdgeStatus(
         state,
+        undefined,
+        currentEdge.id_,
         currentEdge.source,
         currentEdge.target
       )
