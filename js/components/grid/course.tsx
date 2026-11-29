@@ -63,6 +63,12 @@ export function Course({
 
   const parseLectures = useCallback((lectures: MeetingItem[]): SelectedLecture[] => {
     const parsedLectures: SelectedLecture[] = []
+    const lecturesOnly = !lectures.some(lectureInfo => {
+      return (
+        lectureInfo.meetData.section.substring(0, 1) === "T" || 
+        lectureInfo.meetData.section.substring(0, 1) === "P"
+      )
+    })
 
     // Loop through the lecture sections to get each section's session code and lecture times
     lectures.forEach(lectureInfo => {
@@ -74,14 +80,11 @@ export function Course({
         lectureInfo.meetData.section.charAt(3) !== "9"
       ) {
         const lecture: SelectedLecture = {
-          courseCode:
-            lectureInfo.meetData.code +
-            " (" +
-            lectureInfo.meetData.section.substring(0, 3) +
-            ")",
+          courseCode: lectureInfo.meetData.code,
           lectureCode: lectureInfo.meetData.section,
           session: lectureInfo.meetData.session,
           times: lectureInfo.timeData,
+          lecturesOnly: lecturesOnly
         }
         parsedLectures.push(lecture)
       }

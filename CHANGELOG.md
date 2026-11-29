@@ -9,6 +9,8 @@
 - Changed the colour of hybrid nodes to avoid a visual clash with the darkened background when selecting a focus
 - Updated section codes on the grid page to match the official timetable builder (listed as LEC/TUT/PRA instead of L/T/P)
 - Updated text on the course panel of the grid page to better communicate the panel's behaviour
+- Updated `dataSatisfied` in the timetable grid to also render a course as unsatisfied when a lecture is selected without a corresponding tutorial or practical
+- Added a title attribute to lecture timeframes on the timetable grid
 
 ### 🐛 Bug fixes
 
@@ -63,6 +65,7 @@
 - Refactored `js/components/grid/course_panel.js.jsx` into separate typescript react components
 - Fixed type-only Typescript imports and added `verbatimModuleSyntax: true` to `tsconfig.json`
 - Extracted `js/components/grid/calendar.js.jsx` into TypeScript components
+- Extracted `js/components/graph/Graph.js` focusPrereqs functions into `js/components/graph/graphState.ts`
 
 ## [0.8.1] - 2026-08-10
 
