@@ -319,6 +319,14 @@ export function updateNode(state: GraphState, nodeId: string, recursive: boolean
   return state
 }
 
+/** Controls the selection and deselection of a node by switching states and updating the graph */
+export function toggleSelection(state: GraphState, nodeId: string) {
+  const nodesStatusEntry = { ...state.nodesStatus[nodeId] }
+  nodesStatusEntry.selected = !nodesStatusEntry.selected
+  state.nodesStatus[nodeId] = nodesStatusEntry
+  updateNode(state, nodeId, true)
+}
+
 /**
  * Cross check with the selected focus prerequisites.
  */

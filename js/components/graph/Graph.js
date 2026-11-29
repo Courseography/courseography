@@ -17,6 +17,7 @@ import {
   totalSelectedCredits,
   focusPrereqs,
   unfocusPrereqs,
+  toggleSelection,
 } from "./graphState"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
@@ -201,7 +202,7 @@ export class Graph extends React.Component {
     const temp = [...this.state.selectedNodes]
     const credits = numCredits(courseId)
 
-    this.toggleSelection(courseId)
+    this.handleToggleSelection(courseId)
     if (typeof this.props.incrementFCECount === "function") {
       if (wasSelected) {
         this.props.incrementFCECount(-credits)
@@ -221,7 +222,7 @@ export class Graph extends React.Component {
     const credits = numCredits(courseId)
 
     if (typeof this.props.incrementFCECount === "function" && wasSelected) {
-      this.toggleSelection(courseId)
+      this.handleToggleSelection(courseId)
       this.props.incrementFCECount(-credits)
       temp.delete(courseLabel)
     }
@@ -670,17 +671,19 @@ export class Graph extends React.Component {
   }
 
   /** Controls the selection and deselection of a node by switching states and updating the graph */
-  toggleSelection = nodeId => {
-    this.setState(
-      prevState => {
-        const nodesStatus = { ...prevState.nodesStatus }
-        nodesStatus[nodeId].selected = !nodesStatus[nodeId].selected
-        return { nodesStatus: nodesStatus }
-      },
-      () => {
-        this.updateNode(nodeId)
-      }
-    )
+  handleToggleSelection = nodeId => {
+    this.setState(prevState => {
+      const copy = { ...prevState }
+      const highlightedNodesDepsCopy = { ...prevState.highlightedNodesDeps }
+      copy.highlightedNodesDeps = highlightedNodesDepsCopy
+      const boolsStatusCopy = { ...prevState.boolsStatus }
+      copy.boolsStatus = boolsStatusCopy
+      const edgesStatusCopy = { ...prevState.edgesStatus }
+      copy.edgesStatus = edgesStatusCopy
+      const nodesStatusCopy = { ...prevState.nodesStatus }
+      copy.nodesStatus = nodesStatusCopy
+      return toggleSelection(copy, nodeId)
+    })
   }
 
   /** Sets the status of all missing prerequisites to 'missing' */
