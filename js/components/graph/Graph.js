@@ -13,7 +13,6 @@ import Sidebar from "./Sidebar"
 import { numCredits, transformPoint, formatTransform } from "./util"
 import { loadGraphData } from "./loadGraphData"
 import {
-  computeEdgeStatus,
   totalSelectedCredits,
   focusPrereqs,
   unfocusPrereqs,
@@ -169,22 +168,6 @@ export class Graph extends React.Component {
         }
       })
     }
-  }
-
-  /**
-   * Update the status of the Edge, based on the status of the Node/Bool it points from/to.
-   */
-  updateEdgeStatus = (status, edgeID, source, target) => {
-    if (!status) {
-      status = computeEdgeStatus(this.state, source, target)
-    }
-    this.setState(state => {
-      const edgesStatus = { ...state.edgesStatus }
-      edgesStatus[edgeID] = status
-      return {
-        edgesStatus: edgesStatus,
-      }
-    })
   }
 
   nodeClick = event => {
@@ -628,10 +611,6 @@ export class Graph extends React.Component {
     if (this.state.drawMode === "draw-node" && !this.state.buttonHover) {
       this.drawNode(pos.x, pos.y)
     }
-  }
-
-  highlightDependencies = dependencies => {
-    this.setState({ highlightedNodesDeps: dependencies })
   }
 
   highlightFocuses = focuses => {
