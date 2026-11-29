@@ -376,7 +376,7 @@ export function focusPrereqs(state: GraphState, nodeId: string): GraphState {
  * Remove the focus preqrequisites if the focus is unselected.
  */
 export function unfocusPrereqsBool(state: GraphState, boolId: string) {
-  this.updateNodeBool(boolId) // update the upstream calls copy (include unfocusPrereqs)
+  updateNodeBool(state, boolId)
   const parents = state.connections.parents[boolId]
   parents.forEach(node => {
     state.nodesStatus[node]
@@ -392,7 +392,7 @@ export function unfocusPrereqsBool(state: GraphState, boolId: string) {
  */
 export function unfocusPrereqs(state: GraphState, nodeId: string) {
   state.highlightedNodesDeps = []
-  this.updateNode(nodeId, false) // update the upstream calls copy (include unfocusPrereqsBool)
+  updateNode(state, nodeId, false)
   const parents = state.connections.parents[nodeId]
   const inEdges = state.connections.inEdges[nodeId]
   parents?.forEach(node => {
