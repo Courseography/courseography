@@ -137,7 +137,8 @@ describe("test that export modal displays correct content for graph and grid pag
       expect(alert.textContent).toBe(
         "The PDF could not be generated. Please try again."
       )
-      expect(screen.getByRole("img")).not.toBeNull()
+      // A failed download shouldn't remove the preview image
+      expect(screen.queryByRole("img")).not.toBeNull()
     })
 
     it("shows an error message when the PDF download fails on the grid page", async () => {
@@ -149,6 +150,8 @@ describe("test that export modal displays correct content for graph and grid pag
       expect(alert.textContent).toBe(
         "The PDF could not be generated. Please try again."
       )
+      // A failed download shouldn't remove the preview image
+      expect(screen.queryByRole("img")).not.toBeNull()
     })
 
     it("shows an error message when the ICS download fails", async () => {
@@ -160,7 +163,22 @@ describe("test that export modal displays correct content for graph and grid pag
       expect(alert.textContent).toBe(
         "The calendar file could not be generated. Please try again."
       )
-      expect(screen.getByRole("img")).not.toBeNull()
+      // A failed download shouldn't remove the preview image
+      expect(screen.queryByRole("img")).not.toBeNull()
+    })
+
+    it("shows both error messages when the image and the download both fail", async () => {
+      global.$.ajax = jest.fn(({ error }) => error())
+      render(<ExportModal page="grid" session="fall" open={true} />)
+      await screen.findByRole("alert")
+      fireEvent.click(screen.getByText("Download timetable as ICS"))
+
+      const alerts = await screen.findAllByRole("alert")
+      expect(alerts.map(alert => alert.textContent)).toEqual([
+        "The calendar file could not be generated. Please try again.",
+        "The timetable image could not be generated. Please try again.",
+      ])
+      expect(screen.queryByRole("img")).toBeNull()
     })
 
     it("clears the error message once a download succeeds", async () => {
