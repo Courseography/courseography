@@ -1,8 +1,110 @@
+import React from "react"
 import TestGraph from "./TestGraph"
-import { fireEvent, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { ZOOM_INCREMENT, KEYBOARD_PANNING_INCREMENT } from "../Graph"
 import { Graph } from "../Graph"
+import { getGraphA11yDescription } from "../a11y"
+import testData from "../__mocks__/defaultTestData"
+import fetchMock from "fetch-mock"
 import userEvent from "@testing-library/user-event"
+
+describe("Graph accessibility", () => {
+  it("names the graph after the displayed graph and describes it", async () => {
+    await TestGraph.build()
+    const svg = document.querySelector("#main-graph")
+    expect(svg.getAttribute("aria-label")).toBe("Computer Science prerequisite graph")
+    // The test graph has no area labels, so the description has no examples
+    expect(svg.querySelector(":scope > desc").textContent).toBe(
+      getGraphA11yDescription([])
+    )
+  })
+
+  it("gives the graph's own area labels as examples in its description", async () => {
+    const labelledData = {
+      ...testData,
+      texts: [
+        ...testData.texts,
+        { graph: 1, rId: "tspan1", text: "Theory of Computing", pos: [0, 0], fill: "" },
+        { graph: 1, rId: "tspan2", text: "Computer Systems", pos: [0, 20], fill: "" },
+      ],
+    }
+    fetchMock.get(
+      "http://localhost/get-json-data?graphName=Labelled+Graph",
+      labelledData
+    )
+
+    render(<Graph graphName="Labelled Graph" start_blank={false} />)
+    await screen.findByText("Theory of Computing")
+
+    const svg = document.querySelector("#main-graph")
+    expect(svg.getAttribute("aria-label")).toBe("Labelled Graph prerequisite graph")
+    expect(svg.querySelector(":scope > desc").textContent).toContain(
+      "such as Theory of Computing, and Computer Systems."
+    )
+  })
+
+  it("labels the course areas and courses groups", async () => {
+    await TestGraph.build()
+    expect(screen.getByRole("group", { name: "Course areas" }).id).toBe("regions")
+    expect(screen.getByRole("group", { name: "Courses" }).id).toBe("nodes")
+  })
+
+  it("hides the and/or nodes and arrows from screen readers", async () => {
+    await TestGraph.build()
+    expect(document.querySelector("#bools").getAttribute("aria-hidden")).toBe("true")
+    expect(document.querySelector("#edges").getAttribute("aria-hidden")).toBe("true")
+  })
+
+  it("hides the region shapes but keeps the region labels readable", () => {
+    // The test graph data has no regions or labels, so render them directly
+    const graph = new Graph(Graph.defaultProps)
+    const regionsJSON = {
+      region1: {
+        id_: "region1",
+        points: [
+          [0, 0],
+          [10, 0],
+          [10, 10],
+        ],
+        fill: "#fff",
+      },
+    }
+    const labelsJSON = {
+      tspan1: { rId: "tspan1", pos: [5, 5], fill: "#000", text: "Theory of Computing" },
+    }
+    const { container } = render(
+      <svg>{graph.renderRegionsLabels(regionsJSON, labelsJSON)}</svg>
+    )
+
+    expect(container.querySelector(".region").getAttribute("aria-hidden")).toBe("true")
+    const label = screen.getByText("Theory of Computing")
+    expect(label.hasAttribute("aria-hidden")).toBe(false)
+  })
+
+  it("hides course and hybrid node boxes but keeps their text readable", async () => {
+    await TestGraph.build()
+    const courseNode = document.querySelector("#nodes .node")
+    const hybridNode = document.querySelector("#nodes .hybrid")
+    expect(hybridNode).not.toBeNull()
+    for (const node of [courseNode, hybridNode]) {
+      expect(node.querySelector("rect").getAttribute("aria-hidden")).toBe("true")
+      node
+        .querySelectorAll("text")
+        .forEach(text => expect(text.hasAttribute("aria-hidden")).toBe(false))
+    }
+  })
+
+  it("hides the spotlight around hovered courses from screen readers", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    await user.hover(screen.getByText("AAA303"))
+    const spotlights = document.querySelectorAll(".spotlight, .spotlight-focus")
+    expect(spotlights.length).toBeGreaterThan(0)
+    spotlights.forEach(spotlight =>
+      expect(spotlight.getAttribute("aria-hidden")).toBe("true")
+    )
+  })
+})
 
 describe("Graph Navigation", () => {
   it("Should pan right when the right arrow key is pressed", async () => {

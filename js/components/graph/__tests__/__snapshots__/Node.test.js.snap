@@ -9,6 +9,7 @@ exports[`Course Node should match snapshot 1`] = `
   text-rendering="geometricPrecision"
 >
   <rect
+    aria-hidden="true"
     filter="url(#undefined)"
     height="30"
     rx="8"
@@ -36,6 +37,7 @@ exports[`Hybrid Node should match snapshot 1`] = `
   text-rendering="geometricPrecision"
 >
   <rect
+    aria-hidden="true"
     filter=""
     height="24"
     style="fill: #888888;"

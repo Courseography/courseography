@@ -65,6 +65,7 @@ export default function Node(props: NodeProps) {
         rx={isCombo ? width + 18 : width + 9}
         ry={isCombo ? height + 17 : height + 8.5}
         filter="url(#blur-filter)"
+        aria-hidden="true"
       />
     )
   }
@@ -115,12 +116,15 @@ export default function Node(props: NodeProps) {
       transform={props.transform}
     >
       {ellipse}
+      {/* The box is decorative (the text is read instead). Without aria-hidden,
+          Safari announces it as an unnamed "image" before the node's text. */}
       <rect
         {...rectAttrs}
         style={rectStyle}
         filter={
           props.className === "hybrid" ? "" : `url(#${props.nodeDropshadowFilter})`
         }
+        aria-hidden="true"
       />
       {props.JSON.text.map(function (textTag, i) {
         const textAttrs = {
