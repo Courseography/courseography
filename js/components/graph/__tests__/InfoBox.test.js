@@ -1,7 +1,7 @@
 import React from "react"
 import InfoBox, { getInfoBoxA11yLabel } from "../InfoBox"
 import TestGraph from "./TestGraph"
-import { waitFor, act, screen, render } from "@testing-library/react"
+import { waitFor, act, screen, render, fireEvent } from "@testing-library/react"
 
 import { userEvent } from "@testing-library/user-event"
 
@@ -155,16 +155,15 @@ describe("InfoBox", () => {
       }
     )
 
-    it("ignores Enter while hidden", async () => {
-      const user = userEvent.setup()
+    it("ignores Enter while hidden", () => {
       const onClick = jest.fn()
       render(
         <svg>
           <InfoBox {...infoBoxProps} onClick={onClick} showInfoBox={false} />
         </svg>
       )
-      screen.getByText("Info").closest("g").focus()
-      await user.keyboard("{Enter}")
+      // The hidden tooltip can't be focused, so send the key press to it directly
+      fireEvent.keyDown(screen.getByText("Info").closest("g"), { key: "Enter" })
       expect(onClick).not.toHaveBeenCalled()
     })
 
