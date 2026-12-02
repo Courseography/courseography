@@ -18,6 +18,7 @@ exports[`Sidebar should match shallow snapshot 1`] = `
         <div
           class="sidebar-dropdown"
           data-testid="test-sidebar"
+          id="sidebar-dropdown"
         >
           <div>
             <label
@@ -52,15 +53,20 @@ exports[`Sidebar should match shallow snapshot 1`] = `
             Reset Selections
           </button>
         </div>
-        <div
+        <button
+          aria-controls="sidebar-dropdown"
+          aria-expanded="false"
+          aria-label="Course sidebar"
           class="sidebar-button"
           data-testid="test-sidebar-button"
+          type="button"
         >
           <img
+            alt=""
             id="sidebar-icon"
             src="/static/res/ico/sidebar.png"
           />
-        </div>
+        </button>
       </div>
     </div>
   </body>,
@@ -78,6 +84,7 @@ exports[`Sidebar should match shallow snapshot 1`] = `
       <div
         class="sidebar-dropdown"
         data-testid="test-sidebar"
+        id="sidebar-dropdown"
       >
         <div>
           <label
@@ -112,15 +119,20 @@ exports[`Sidebar should match shallow snapshot 1`] = `
           Reset Selections
         </button>
       </div>
-      <div
+      <button
+        aria-controls="sidebar-dropdown"
+        aria-expanded="false"
+        aria-label="Course sidebar"
         class="sidebar-button"
         data-testid="test-sidebar-button"
+        type="button"
       >
         <img
+          alt=""
           id="sidebar-icon"
           src="/static/res/ico/sidebar.png"
         />
-      </div>
+      </button>
     </div>
   </div>,
   "debug": [Function],

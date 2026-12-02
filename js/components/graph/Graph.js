@@ -1164,14 +1164,16 @@ export class Graph extends React.Component {
           <div className="graph-button-group">
             <div className="button-group">
               <Button
-                mouseDown={() => this.zoomViewbox(ZOOM_ENUM.ZOOM_IN)}
+                onClick={() => this.zoomViewbox(ZOOM_ENUM.ZOOM_IN)}
+                ariaLabel="Zoom in"
                 onMouseEnter={this.buttonMouseEnter}
                 onMouseLeave={this.buttonMouseLeave}
               >
                 <FontAwesomeIcon icon={faMagnifyingGlassPlus} id="zoom-icon" />
               </Button>
               <Button
-                mouseDown={() => this.zoomViewbox(ZOOM_ENUM.ZOOM_OUT)}
+                onClick={() => this.zoomViewbox(ZOOM_ENUM.ZOOM_OUT)}
+                ariaLabel="Zoom out"
                 onMouseEnter={this.buttonMouseEnter}
                 onMouseLeave={this.buttonMouseLeave}
               >
@@ -1181,7 +1183,7 @@ export class Graph extends React.Component {
             <div className="button-group">
               <Button
                 divId="reset-view-button"
-                mouseDown={this.resetZoomAndPan}
+                onClick={this.resetZoomAndPan}
                 onMouseEnter={this.buttonMouseEnter}
                 onMouseLeave={this.buttonMouseLeave}
                 disabled={resetDisabled}
