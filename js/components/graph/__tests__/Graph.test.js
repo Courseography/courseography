@@ -81,27 +81,27 @@ describe("Graph accessibility", () => {
     expect(label.hasAttribute("aria-hidden")).toBe(false)
   })
 
-  it("hides course and hybrid node boxes but keeps their text readable", async () => {
+  it("labels each course and hybrid node with its text, as a single image", async () => {
     await TestGraph.build()
     const courseNode = document.querySelector("#nodes .node")
     const hybridNode = document.querySelector("#nodes .hybrid")
     expect(hybridNode).not.toBeNull()
     for (const node of [courseNode, hybridNode]) {
-      expect(node.querySelector("rect").getAttribute("aria-hidden")).toBe("true")
-      node
-        .querySelectorAll("text")
-        .forEach(text => expect(text.hasAttribute("aria-hidden")).toBe(false))
+      // The img role stops screen readers from navigating into the node's contents
+      expect(node.getAttribute("role")).toBe("img")
+      expect(node.getAttribute("aria-label")).toBe(node.textContent)
     }
+    expect(screen.getByRole("img", { name: "AAA100" }).id).toBe("aaa100")
   })
 
-  it("hides the spotlight around hovered courses from screen readers", async () => {
+  it("keeps the spotlight around hovered courses inside the labelled node", async () => {
     const user = userEvent.setup()
     await TestGraph.build()
     await user.hover(screen.getByText("AAA303"))
     const spotlights = document.querySelectorAll(".spotlight, .spotlight-focus")
     expect(spotlights.length).toBeGreaterThan(0)
     spotlights.forEach(spotlight =>
-      expect(spotlight.getAttribute("aria-hidden")).toBe("true")
+      expect(spotlight.closest('[role="img"]')).not.toBeNull()
     )
   })
 })

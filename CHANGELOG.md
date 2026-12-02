@@ -6,7 +6,7 @@
 
 ### ✨ New features/enhancements
 
-- Added an accessible name and description to the graph SVG, labelled its course areas and courses groups, and hid decorative parts (arrows, and/or nodes, region shapes, course boxes, filters and spotlights) from screen readers
+- Added an accessible name and description to the graph SVG, labelled its course areas and courses groups, labelled each course with its text, and hid decorative parts (arrows, and/or nodes, region shapes, and shadow and blur effects) from screen readers
 - Changed the colour of hybrid nodes to avoid a visual clash with the darkened background when selecting a focus
 - Updated section codes on the grid page to match the official timetable builder (listed as LEC/TUT/PRA instead of L/T/P)
 - Updated text on the course panel of the grid page to better communicate the panel's behaviour

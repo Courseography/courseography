@@ -25,6 +25,16 @@ export function getGraphA11yName(graphName?: string | null): string {
     : GRAPH_A11Y_TEXT.defaultGraphName
 }
 
+/**
+ * Returns the accessible name of a course or hybrid node: its text as shown on the
+ * graph. A node's text can be split over several lines, e.g. "MAT224H1/" and
+ * "MAT247H1", so the lines are joined back together.
+ * @param textLines The lines of text shown on the node, in order
+ */
+export function getNodeA11yLabel(textLines: string[]): string {
+  return textLines.join("")
+}
+
 /** Number of area names given as examples in the graph's description */
 const MAX_EXAMPLE_AREAS = 2
 

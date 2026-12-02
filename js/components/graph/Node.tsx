@@ -1,5 +1,6 @@
 import React from "react"
 import type { GraphNodeJSON } from "./types"
+import { getNodeA11yLabel } from "./a11y"
 
 interface NodeProps {
   className: string
@@ -65,7 +66,6 @@ export default function Node(props: NodeProps) {
         rx={isCombo ? width + 18 : width + 9}
         ry={isCombo ? height + 17 : height + 8.5}
         filter="url(#blur-filter)"
-        aria-hidden="true"
       />
     )
   }
@@ -114,17 +114,16 @@ export default function Node(props: NodeProps) {
       className={newClassName}
       data-testid={getDataTestId()}
       transform={props.transform}
+      role="img"
+      aria-label={getNodeA11yLabel(props.JSON.text.map(textTag => textTag.text))}
     >
       {ellipse}
-      {/* The box is decorative (the text is read instead). Without aria-hidden,
-          Safari announces it as an unnamed "image" before the node's text. */}
       <rect
         {...rectAttrs}
         style={rectStyle}
         filter={
           props.className === "hybrid" ? "" : `url(#${props.nodeDropshadowFilter})`
         }
-        aria-hidden="true"
       />
       {props.JSON.text.map(function (textTag, i) {
         const textAttrs = {

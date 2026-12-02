@@ -1,4 +1,20 @@
-import { getGraphA11yDescription, getGraphA11yName, GRAPH_A11Y_TEXT } from "../a11y"
+import {
+  getGraphA11yDescription,
+  getGraphA11yName,
+  getNodeA11yLabel,
+  GRAPH_A11Y_TEXT,
+} from "../a11y"
+
+describe("getNodeA11yLabel", () => {
+  it("uses a single line of text as is", () => {
+    expect(getNodeA11yLabel(["CSC236H1"])).toBe("CSC236H1")
+  })
+
+  it("joins text split over several lines", () => {
+    expect(getNodeA11yLabel(["MAT224H1/", "MAT247H1"])).toBe("MAT224H1/MAT247H1")
+    expect(getNodeA11yLabel(["CSC318/418/", "301/384"])).toBe("CSC318/418/301/384")
+  })
+})
 
 describe("getGraphA11yName", () => {
   it("names the graph after the displayed graph", () => {
