@@ -90,9 +90,6 @@ export default function GraphCanvas({
       onMouseMove={onMouseMove}
       onTouchStart={onTouchStart}
     >
-      {/* A <desc> is automatically the description of its parent <svg>. Don't also
-          link it with aria-describedby: Safari then exposes it twice, and VoiceOver
-          reads the description twice. */}
       {a11yDescription && <desc>{a11yDescription}</desc>}
       <defs aria-hidden="true">
         <filter id={NODE_DROPSHADOW_FILTER_ID} height="130%">
