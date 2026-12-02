@@ -4,6 +4,41 @@ import { ZOOM_INCREMENT, KEYBOARD_PANNING_INCREMENT } from "../Graph"
 import { Graph } from "../Graph"
 import userEvent from "@testing-library/user-event"
 
+const getViewBox = () => document.querySelector("#main-graph").getAttribute("viewBox")
+
+describe("Graph controls", () => {
+  it("gives the zoom and reset buttons accessible names", async () => {
+    await TestGraph.build()
+    expect(screen.getByRole("button", { name: "Zoom in" })).not.toBeNull()
+    expect(screen.getByRole("button", { name: "Zoom out" })).not.toBeNull()
+    expect(screen.getByRole("button", { name: "Reset View" })).not.toBeNull()
+  })
+
+  it.each(["Zoom in", "Zoom out"])(
+    "zooms when Enter is pressed on the focused %s button",
+    async name => {
+      const user = userEvent.setup()
+      await TestGraph.build()
+      const initialViewBox = getViewBox()
+      screen.getByRole("button", { name }).focus()
+      await user.keyboard("{Enter}")
+      expect(getViewBox()).not.toBe(initialViewBox)
+    }
+  )
+
+  it("resets the view when Enter is pressed on the focused Reset View button", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    const initialViewBox = getViewBox()
+    await user.click(screen.getByRole("button", { name: "Zoom in" }))
+    expect(getViewBox()).not.toBe(initialViewBox)
+
+    screen.getByRole("button", { name: "Reset View" }).focus()
+    await user.keyboard("{Enter}")
+    expect(getViewBox()).toBe(initialViewBox)
+  })
+})
+
 describe("Graph Navigation", () => {
   it("Should pan right when the right arrow key is pressed", async () => {
     const user = userEvent.setup()

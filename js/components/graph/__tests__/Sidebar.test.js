@@ -25,6 +25,24 @@ describe("Sidebar", () => {
     expect(sidebar.getByTestId("test-toggle").classList.contains("expanded")).toBe(true)
   })
 
+  it("exposes the sidebar button's name and expanded state", async () => {
+    const user = userEvent.setup()
+    const sidebar = await TestSidebar.build()
+    const button = sidebar.getByRole("button", { name: "Course sidebar" })
+    expect(button.getAttribute("aria-expanded")).toBe("false")
+    expect(button.getAttribute("aria-controls")).toBe("sidebar-dropdown")
+    await user.click(button)
+    expect(button.getAttribute("aria-expanded")).toBe("true")
+  })
+
+  it("opens the sidebar when Enter is pressed on the focused sidebar button", async () => {
+    const user = userEvent.setup()
+    const sidebar = await TestSidebar.build()
+    sidebar.getByRole("button", { name: "Course sidebar" }).focus()
+    await user.keyboard("{Enter}")
+    expect(sidebar.getByTestId("test-toggle").classList.contains("expanded")).toBe(true)
+  })
+
   it("Clicking a graph button should increase the FCE Count", async () => {
     const user = userEvent.setup()
     const container = await TestContainer.build()
