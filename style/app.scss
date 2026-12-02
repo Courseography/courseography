@@ -1654,7 +1654,13 @@ i {
 .tooltip-group-hidden {
   cursor: pointer;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.4s linear;
+}
+
+#infoBox:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .hidden {

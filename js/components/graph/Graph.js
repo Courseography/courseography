@@ -1238,6 +1238,9 @@ export class Graph extends React.Component {
             xPos={this.state.infoBoxXPos}
             yPos={this.state.infoBoxYPos}
             nodeId={this.state.infoBoxNodeId}
+            courseLabel={this.state.nodesJSON[this.state.infoBoxNodeId]?.text
+              .map(textTag => textTag.text)
+              .join("")}
           />
         </GraphCanvas>
       </div>

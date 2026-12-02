@@ -6,6 +6,7 @@
 
 ### ✨ New features/enhancements
 
+- Made the graph's Info tooltip screen reader and keyboard accessible (labelled with its course, hidden from screen readers while not shown, and opened with Enter/Space)
 - Changed the colour of hybrid nodes to avoid a visual clash with the darkened background when selecting a focus
 - Updated section codes on the grid page to match the official timetable builder (listed as LEC/TUT/PRA instead of L/T/P)
 - Updated text on the course panel of the grid page to better communicate the panel's behaviour
@@ -14,6 +15,7 @@
 
 ### 🐛 Bug fixes
 
+- Fixed the hidden Info tooltip on the graph still catching clicks and opening the course popup
 - Fixed the export modal not loading the graph or timetable image when opened
 - Added an error message to the export modal when the graph or timetable image fails to load
 - Updated the campus map in `CampusMap.tsx` to comply with the OpenStreetMap tile usage policy (attribution, canonical tile URL, max zoom)
