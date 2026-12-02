@@ -6,6 +6,7 @@
 
 ### ✨ New features/enhancements
 
+- Made the graph's zoom, reset view and sidebar buttons keyboard and screen reader accessible (accessible names, visible focus outlines, and activation with Enter/Space)
 - Added an accessible name and description to the graph SVG, labelled its course areas and courses groups, labelled each course with its text, and hid decorative parts (arrows, and/or nodes, region shapes, and shadow and blur effects) from screen readers
 - Changed the colour of hybrid nodes to avoid a visual clash with the darkened background when selecting a focus
 - Updated section codes on the grid page to match the official timetable builder (listed as LEC/TUT/PRA instead of L/T/P)
@@ -17,6 +18,7 @@
 
 - Fixed the export modal not loading the graph or timetable image when opened
 - Added an error message to the export modal when the graph or timetable image fails to load
+- Added an error message to the export modal when the PDF or ICS calendar download fails
 - Updated the campus map in `CampusMap.tsx` to comply with the OpenStreetMap tile usage policy (attribution, canonical tile URL, max zoom)
 - Fixed campus map not rendering in timetable modal by adding explicit height to `#campus-map` container
 - Fixed "Zoom to Fit" button: resolved sidebar overlap and enabled view reset for single-marker maps

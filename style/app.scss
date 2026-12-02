@@ -454,7 +454,7 @@ ol {
   max-width: 100%;
 }
 
-.export-image-error {
+.export-error {
   color: var(--invalid-color);
   font-weight: 500;
   margin: 10px 0;
@@ -489,11 +489,16 @@ ol {
   font-weight: bold;
   height: 30px;
   line-height: 20px;
-  outline: none;
   padding: 5px;
   position: relative;
   text-align: center;
   width: 30px;
+}
+
+.graph-control-button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  z-index: 1;
 }
 
 .graph-control-button:hover {
@@ -563,7 +568,9 @@ div.sidebar.collapsed {
 }
 
 .sidebar-button {
+  align-items: center;
   background-color: var(--primary-color);
+  border: 0;
   border-radius: 10px;
   cursor: pointer;
   display: flex;
@@ -572,6 +579,11 @@ div.sidebar.collapsed {
   margin-left: 70px;
   margin-top: -5px;
   width: 30px;
+}
+
+.sidebar-button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .selected-courses {
