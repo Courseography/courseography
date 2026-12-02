@@ -3,7 +3,7 @@ import React from "react"
 interface ButtonProps {
   divId?: string
   mouseDown?: () => void
-  onClick?: () => void
+  onClick?: React.MouseEventHandler<HTMLButtonElement>
   mouseUp?: () => void
   onMouseEnter?: () => void
   onMouseLeave?: () => void

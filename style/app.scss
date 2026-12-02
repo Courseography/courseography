@@ -633,9 +633,13 @@ div.sidebar.collapsed {
   color: var(--primary-color);
   font-size: 12px;
   margin: 10px;
-  outline: none;
   padding: 5px 10px;
   text-align: center;
+}
+
+.reset-selections:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .reset-selections:hover {

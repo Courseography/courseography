@@ -7,6 +7,7 @@
 ### ✨ New features/enhancements
 
 - Made the graph's zoom, reset view and sidebar buttons keyboard and screen reader accessible (accessible names, visible focus outlines, and activation with Enter/Space)
+- Made the sidebar's remove ("X") buttons for selected courses work with the keyboard and gave them accessible names (e.g. "Remove CSC108H1"), and added a visible focus outline to the Reset Selections button
 - Changed the colour of hybrid nodes to avoid a visual clash with the darkened background when selecting a focus
 - Updated section codes on the grid page to match the official timetable builder (listed as LEC/TUT/PRA instead of L/T/P)
 - Updated text on the course panel of the grid page to better communicate the panel's behaviour

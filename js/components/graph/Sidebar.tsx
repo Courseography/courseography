@@ -131,7 +131,14 @@ export default function Sidebar({
               onMouseLeave={onMouseLeave}
             >
               {course}
-              <Button text="X" mouseDown={() => xClick?.(courseIdFromLabel(course))} />
+              <Button
+                text="X"
+                ariaLabel={`Remove ${course}`}
+                onClick={e => {
+                  e.stopPropagation()
+                  xClick?.(courseIdFromLabel(course))
+                }}
+              />
             </div>
           )
         })}

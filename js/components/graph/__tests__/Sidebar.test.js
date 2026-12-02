@@ -1,4 +1,6 @@
-import { within, waitFor, cleanup } from "@testing-library/react"
+import React from "react"
+import { within, waitFor, cleanup, render, screen } from "@testing-library/react"
+import Sidebar from "../Sidebar"
 import TestSidebar from "./TestSidebar"
 import TestContainer from "./TestContainer"
 import { userEvent } from "@testing-library/user-event"
@@ -136,7 +138,7 @@ describe("Sidebar", () => {
     expect(sidebar.getByTestId("test AAA100")).toBeDefined()
 
     const targetElement = within(sidebar.getByTestId("test AAA100")).getByText("X")
-    await userEvent.pointer({ target: targetElement, keys: "[MouseLeft>]" })
+    await user.click(targetElement)
     expect(sidebar.queryByTestId("test AAA100")).toBeNull()
   })
 
@@ -147,7 +149,7 @@ describe("Sidebar", () => {
     const sidebar = await TestSidebar.build()
     expect(sidebar.getByTestId("test AAA100")).toBeDefined()
     const targetElement = within(sidebar.getByTestId("test AAA100")).getByText("X")
-    await userEvent.pointer({ target: targetElement, keys: "[MouseLeft>]" })
+    await user.click(targetElement)
     expect(sidebar.queryByTestId("test AAA100")).toBeNull()
   })
 
@@ -160,10 +162,10 @@ describe("Sidebar", () => {
     expect(sidebar.getByTestId("test AAA100")).toBeDefined()
     expect(sidebar.getByTestId("test AAA303")).toBeDefined()
     let targetElement = within(sidebar.getByTestId("test AAA100")).getByText("X")
-    await userEvent.pointer({ target: targetElement, keys: "[MouseLeft>]" })
+    await user.click(targetElement)
     expect(sidebar.queryByTestId("test AAA100")).toBeNull()
     targetElement = within(sidebar.getByTestId("test AAA303")).getByText("X")
-    await userEvent.pointer({ target: targetElement, keys: "[MouseLeft>]" })
+    await user.click(targetElement)
     expect(sidebar.queryByTestId("test AAA303")).toBeNull()
   })
 
@@ -226,4 +228,51 @@ describe("Sidebar", () => {
   //   expect(sidebar.queryByTestId("test aaa100")).toBeNull();
   //   expect(container.getByText("FCE Count: 0.0")).toBeDefined();
   // });
+})
+
+describe("Sidebar remove buttons", () => {
+  /** Renders the sidebar with CSC108H1 selected, returning its click handlers */
+  const renderWithSelectedCourse = () => {
+    const xClick = jest.fn()
+    const courseClick = jest.fn()
+    render(
+      <Sidebar
+        fceCount={0.5}
+        activeCourses={new Set(["CSC108H1"])}
+        courses={[["csc108h1", "CSC108H1"]]}
+        xClick={xClick}
+        courseClick={courseClick}
+      />
+    )
+    return { xClick, courseClick }
+  }
+
+  it("names each remove button after its course", () => {
+    renderWithSelectedCourse()
+    expect(screen.getByRole("button", { name: "Remove CSC108H1" }).textContent).toBe(
+      "X"
+    )
+  })
+
+  it("removes the course when clicked, without also clicking the course", async () => {
+    const user = userEvent.setup()
+    const { xClick, courseClick } = renderWithSelectedCourse()
+    await user.click(screen.getByRole("button", { name: "Remove CSC108H1" }))
+    expect(xClick).toHaveBeenCalledTimes(1)
+    expect(xClick).toHaveBeenCalledWith("csc108h1")
+    expect(courseClick).not.toHaveBeenCalled()
+  })
+
+  it.each(["{Enter}", " "])(
+    "removes the course when %s is pressed on the focused button",
+    async key => {
+      const user = userEvent.setup()
+      const { xClick, courseClick } = renderWithSelectedCourse()
+      screen.getByRole("button", { name: "Remove CSC108H1" }).focus()
+      await user.keyboard(key)
+      expect(xClick).toHaveBeenCalledTimes(1)
+      expect(xClick).toHaveBeenCalledWith("csc108h1")
+      expect(courseClick).not.toHaveBeenCalled()
+    }
+  )
 })
