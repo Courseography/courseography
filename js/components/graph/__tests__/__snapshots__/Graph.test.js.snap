@@ -2,21 +2,26 @@
 
 exports[`BoolGroup BoolGroup should match shallow snapshot 1`] = `
 <g
+  aria-hidden="true"
   id="bools"
 />
 `;
 
 exports[`EdgeGroup should match shallow snapshot 1`] = `
 <g
+  aria-hidden="true"
   id="edges"
 />
 `;
 
 exports[`Graph rendering RegionGroup should match shallow snapshot 1`] = `
 <g
+  aria-label="Course areas"
   id="regions"
+  role="group"
 >
   <path
+    aria-hidden="true"
     className="region"
     d="M17.386348,281.07376883 17.386348,14.41568908 316.385978,14.41576883 316.386348,281.07376883 "
     style={
@@ -43,6 +48,8 @@ exports[`Graph rendering RegionGroup should match shallow snapshot 1`] = `
 
 exports[`NodeGroup should match shallow snapshot 1`] = `
 <g
+  aria-label="Courses"
   id="nodes"
+  role="group"
 />
 `;

@@ -2,9 +2,11 @@
 
 exports[`Course Node should match snapshot 1`] = `
 <g
+  aria-label="CSC108"
   class="node takeable"
   data-testid="csc108"
   id="csc108"
+  role="img"
   shape-rendering="geometricPrecision"
   text-rendering="geometricPrecision"
 >
@@ -29,9 +31,11 @@ exports[`Course Node should match snapshot 1`] = `
 
 exports[`Hybrid Node should match snapshot 1`] = `
 <g
+  aria-label="CSC318/418/301/384"
   class="hybrid inactive"
   data-testid="h(csc301,csc318,csc384,csc418)"
   id="h46"
+  role="img"
   shape-rendering="geometricPrecision"
   text-rendering="geometricPrecision"
 >
