@@ -13,6 +13,7 @@ export const GRAPH_A11Y_TEXT = {
     "Arrows point from each course to the courses that require it as a prerequisite.",
   regionsGroup: "Course areas",
   nodesGroup: "Courses",
+  infoBoxLabelPrefix: "More information about",
 } as const
 
 /**
@@ -33,6 +34,15 @@ export function getGraphA11yName(graphName?: string | null): string {
  */
 export function getNodeA11yLabel(textLines: string[]): string {
   return textLines.join("")
+}
+
+/**
+ * Returns the accessible name of a course's Info button, e.g. "More information about
+ * CSC236H1".
+ * @param courseLabel The course's text as shown on its node
+ */
+export function getInfoBoxA11yLabel(courseLabel: string): string {
+  return `${GRAPH_A11Y_TEXT.infoBoxLabelPrefix} ${courseLabel}`
 }
 
 /** Number of area names given as examples in the graph's description */

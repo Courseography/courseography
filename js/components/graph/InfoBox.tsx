@@ -1,4 +1,5 @@
 import React from "react"
+import { getInfoBoxA11yLabel } from "./a11y"
 
 interface InfoBoxProps {
   showInfoBox: boolean
@@ -9,14 +10,6 @@ interface InfoBoxProps {
   onClick: () => void
   onMouseEnter: () => void
   onMouseLeave: () => void
-}
-
-/**
- * Returns the accessible name of the Info button, e.g. "More information about CSC236H1".
- * @param courseLabel The course's text as shown on its node
- */
-export function getInfoBoxA11yLabel(courseLabel: string): string {
-  return `More information about ${courseLabel}`
 }
 
 export default function InfoBox({

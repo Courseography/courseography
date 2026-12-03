@@ -1,6 +1,7 @@
 import {
   getGraphA11yDescription,
   getGraphA11yName,
+  getInfoBoxA11yLabel,
   getNodeA11yLabel,
   GRAPH_A11Y_TEXT,
 } from "../a11y"
@@ -13,6 +14,12 @@ describe("getNodeA11yLabel", () => {
   it("joins text split over several lines", () => {
     expect(getNodeA11yLabel(["MAT224H1/", "MAT247H1"])).toBe("MAT224H1/MAT247H1")
     expect(getNodeA11yLabel(["CSC318/418/", "301/384"])).toBe("CSC318/418/301/384")
+  })
+})
+
+describe("getInfoBoxA11yLabel", () => {
+  it("builds the label from the course's text", () => {
+    expect(getInfoBoxA11yLabel("CSC236H1")).toBe("More information about CSC236H1")
   })
 })
 

@@ -1,5 +1,5 @@
 import React from "react"
-import InfoBox, { getInfoBoxA11yLabel } from "../InfoBox"
+import InfoBox from "../InfoBox"
 import TestGraph from "./TestGraph"
 import { waitFor, act, screen, render, fireEvent } from "@testing-library/react"
 
@@ -90,10 +90,6 @@ describe("InfoBox", () => {
       xPos: 0,
       yPos: 0,
     }
-
-    it("builds the label from the course's text", () => {
-      expect(getInfoBoxA11yLabel("CSC236H1")).toBe("More information about CSC236H1")
-    })
 
     it("is a button labelled with the course's text when shown", () => {
       render(
