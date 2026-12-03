@@ -65,6 +65,39 @@ describe("test that export modal displays correct content for graph and grid pag
     })
   })
 
+  describe("exported image alt text", () => {
+    it("describes the exported graph image", async () => {
+      render(<ExportModal page="graph" open={true} />)
+      const image = await screen.findByRole("img")
+      expect(image.getAttribute("alt")).toBe("Exported image of your course graph")
+    })
+
+    it("describes the exported timetable image with its session", async () => {
+      render(<ExportModal page="grid" session="fall" open={true} />)
+      const image = await screen.findByRole("img")
+      expect(image.getAttribute("alt")).toBe("Exported image of your Fall timetable")
+    })
+
+    it("updates the timetable image's alt text when switching sessions", async () => {
+      render(<ExportModal page="grid" session="fall" open={true} />)
+      await screen.findByRole("img")
+
+      fireEvent.click(screen.getByText("Switch Sessions"))
+      await waitFor(() =>
+        expect(screen.getByRole("img").getAttribute("alt")).toBe(
+          "Exported image of your Spring timetable"
+        )
+      )
+
+      fireEvent.click(screen.getByText("Switch Sessions"))
+      await waitFor(() =>
+        expect(screen.getByRole("img").getAttribute("alt")).toBe(
+          "Exported image of your Fall timetable"
+        )
+      )
+    })
+  })
+
   describe("when the image request fails", () => {
     it("shows an error message instead of the graph image", async () => {
       global.$.ajax = jest.fn(({ error }) => error())
