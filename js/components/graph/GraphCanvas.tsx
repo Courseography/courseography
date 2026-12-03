@@ -21,6 +21,10 @@ interface GraphCanvasProps {
   zoomFactor: number
   horizontalPanFactor: number
   verticalPanFactor: number
+  /** Accessible name of the graph, announced by screen readers */
+  a11yName?: string
+  /** Longer accessible description of the graph, rendered in a `<desc>` */
+  a11yDescription?: string
   onMouseDown?: React.MouseEventHandler<SVGSVGElement>
   onMouseUp?: React.MouseEventHandler<SVGSVGElement>
   onMouseMove?: React.MouseEventHandler<SVGSVGElement>
@@ -38,6 +42,8 @@ export default function GraphCanvas({
   zoomFactor,
   horizontalPanFactor,
   verticalPanFactor,
+  a11yName,
+  a11yDescription,
   onMouseDown,
   onMouseUp,
   onMouseMove,
@@ -77,12 +83,15 @@ export default function GraphCanvas({
       height="100%"
       viewBox={`${viewboxX} ${viewboxY} ${newViewboxWidth} ${newViewboxHeight}`}
       preserveAspectRatio="xMidYMid"
+      role="graphics-document"
+      aria-label={a11yName}
       onMouseDown={onMouseDown}
       onMouseUp={onMouseUp}
       onMouseMove={onMouseMove}
       onTouchStart={onTouchStart}
     >
-      <defs>
+      {a11yDescription && <desc>{a11yDescription}</desc>}
+      <defs aria-hidden="true">
         <filter id={NODE_DROPSHADOW_FILTER_ID} height="130%">
           <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
           <feOffset dx="2" dy="2" result="offsetblur" />

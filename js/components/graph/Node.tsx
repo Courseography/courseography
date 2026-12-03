@@ -1,5 +1,6 @@
 import React from "react"
 import type { GraphNodeJSON } from "./types"
+import { getNodeA11yLabel } from "./a11y"
 
 interface NodeProps {
   className: string
@@ -113,6 +114,8 @@ export default function Node(props: NodeProps) {
       className={newClassName}
       data-testid={getDataTestId()}
       transform={props.transform}
+      role="img"
+      aria-label={getNodeA11yLabel(props.JSON.text.map(textTag => textTag.text))}
     >
       {ellipse}
       <rect

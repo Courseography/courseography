@@ -70,4 +70,47 @@ describe("GraphCanvas", () => {
 
     expect(document.querySelector("#main-graph > #test-child")).not.toBeNull()
   })
+
+  describe("accessibility", () => {
+    it("labels the graph and describes it with a <desc>", () => {
+      createContainer(1000, 500, false)
+      const { container } = render(
+        <GraphCanvas
+          {...canvasProps}
+          a11yName="Computer Science prerequisite graph"
+          a11yDescription="Arrows point from each course to the courses that require it."
+        />
+      )
+      const svg = container.querySelector("#main-graph")
+      expect(svg.getAttribute("role")).toBe("graphics-document")
+      expect(svg.getAttribute("aria-label")).toBe("Computer Science prerequisite graph")
+      // A direct child <desc> is automatically the <svg>'s description
+      expect(svg.querySelector(":scope > desc").textContent).toBe(
+        "Arrows point from each course to the courses that require it."
+      )
+    })
+
+    it("doesn't also link the description with aria-describedby", () => {
+      // Safari exposes a <desc> linked with aria-describedby twice, so VoiceOver reads it twice
+      createContainer(1000, 500, false)
+      const { container } = render(
+        <GraphCanvas {...canvasProps} a11yDescription="A description" />
+      )
+      expect(
+        container.querySelector("#main-graph").hasAttribute("aria-describedby")
+      ).toBe(false)
+    })
+
+    it("leaves out the description when none is given", () => {
+      createContainer(1000, 500, false)
+      const { container } = render(<GraphCanvas {...canvasProps} />)
+      expect(container.querySelector("#main-graph desc")).toBeNull()
+    })
+
+    it("hides the filter and marker definitions from screen readers", () => {
+      createContainer(1000, 500, false)
+      const { container } = render(<GraphCanvas {...canvasProps} />)
+      expect(container.querySelector("defs").getAttribute("aria-hidden")).toBe("true")
+    })
+  })
 })

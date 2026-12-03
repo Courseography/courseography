@@ -8,6 +8,7 @@ import Edge from "./Edge"
 import Node from "./Node"
 import Button from "./Button"
 import InfoBox from "./InfoBox"
+import { GRAPH_A11Y_TEXT, getGraphA11yDescription, getGraphA11yName } from "./a11y"
 import GraphCanvas, { NODE_DROPSHADOW_FILTER_ID } from "./GraphCanvas"
 import Sidebar from "./Sidebar"
 import { numCredits, transformPoint, formatTransform } from "./util"
@@ -921,7 +922,13 @@ export class Graph extends React.Component {
       )
     }
 
-    return <g id="bools">{Object.values(boolsJSON).map(generateBool)}</g>
+    // Hidden from screen readers: an "and"/"or" read on its own, away from the
+    // courses it connects, is meaningless
+    return (
+      <g id="bools" aria-hidden="true">
+        {Object.values(boolsJSON).map(generateBool)}
+      </g>
+    )
   }
 
   /**
@@ -970,7 +977,12 @@ export class Graph extends React.Component {
       }
     })
 
-    return <g id="edges">{edgesCopy.map(generateEdge)}</g>
+    // Hidden from screen readers: the arrows are purely visual
+    return (
+      <g id="edges" aria-hidden="true">
+        {edgesCopy.map(generateEdge)}
+      </g>
+    )
   }
 
   /**
@@ -995,7 +1007,7 @@ export class Graph extends React.Component {
     nodeDropshadowFilter
   ) => {
     return (
-      <g id="nodes">
+      <g id="nodes" role="group" aria-label={GRAPH_A11Y_TEXT.nodesGroup}>
         {Object.values(hybridsJSON).map(entry => {
           return (
             <Node
@@ -1054,7 +1066,15 @@ export class Graph extends React.Component {
       })
 
       const pathStyle = { fill: entry.fill }
-      return <path {...pathAttrs} key={value} className="region" style={pathStyle} />
+      return (
+        <path
+          {...pathAttrs}
+          key={value}
+          className="region"
+          style={pathStyle}
+          aria-hidden="true"
+        />
+      )
     })
   }
 
@@ -1084,7 +1104,7 @@ export class Graph extends React.Component {
 
   renderRegionsLabels(regionsJSON, labelsJSON) {
     return (
-      <g id="regions">
+      <g id="regions" role="group" aria-label={GRAPH_A11Y_TEXT.regionsGroup}>
         {this.renderRegions(regionsJSON)}
         {this.renderLabels(labelsJSON)}
       </g>
@@ -1204,6 +1224,10 @@ export class Graph extends React.Component {
           zoomFactor={this.state.zoomFactor}
           horizontalPanFactor={this.state.horizontalPanFactor}
           verticalPanFactor={this.state.verticalPanFactor}
+          a11yName={getGraphA11yName(this.state.graphName)}
+          a11yDescription={getGraphA11yDescription(
+            Object.values(this.state.labelsJSON).map(label => label.text)
+          )}
           {...svgMouseEvents}
         >
           {this.renderRegionsLabels(this.state.regionsJSON, this.state.labelsJSON)}
