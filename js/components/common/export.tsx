@@ -31,6 +31,7 @@ export function ExportModal({
   const [calendarError, setCalendarError] = useState("")
   const [pdfError, setPdfError] = useState("")
   const [otherSession, setOtherSession] = useState("Spring")
+  const [imageSession, setImageSession] = useState("")
 
   const getGraphImage = () => {
     const necessaryLS: Record<string, string | null> = {}
@@ -79,6 +80,7 @@ export function ExportModal({
       success: function (data: string) {
         setData("data:image/png;base64," + data)
         setError("")
+        setImageSession(formattedSession)
         setOtherSession(formattedSession === "Fall" ? "Spring" : "Fall")
       },
       error: function () {
@@ -138,6 +140,7 @@ export function ExportModal({
       >
         <GridImage
           data={data}
+          session={imageSession}
           error={error}
           calendarError={calendarError}
           setCalendarError={setCalendarError}
@@ -255,7 +258,11 @@ function GraphImage({ data, error, pdfError, setPdfError }: GraphImageProps) {
         </a>
         <ExportError error={pdfError} />
         <ExportError error={error} />
-        <div>{data && <img id="post-image" src={data} />}</div>
+        <div>
+          {data && (
+            <img id="post-image" src={data} alt="Exported image of your course graph" />
+          )}
+        </div>
       </div>
     </div>
   )
@@ -263,6 +270,7 @@ function GraphImage({ data, error, pdfError, setPdfError }: GraphImageProps) {
 
 interface GridImageProps {
   data: string
+  session: string
   error: string
   calendarError: string
   setCalendarError: (error: string) => void
@@ -273,6 +281,7 @@ interface GridImageProps {
 
 function GridImage({
   data,
+  session,
   error,
   calendarError,
   setCalendarError,
@@ -294,7 +303,15 @@ function GridImage({
         </a>
         <ExportError error={pdfError} />
         <ExportError error={error} />
-        <div>{data && <img id="post-image" src={data} />}</div>
+        <div>
+          {data && (
+            <img
+              id="post-image"
+              src={data}
+              alt={`Exported image of your ${session} timetable`}
+            />
+          )}
+        </div>
         <button
           type="button"
           className="btn btn-primary"
