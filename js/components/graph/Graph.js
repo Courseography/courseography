@@ -8,7 +8,12 @@ import Edge from "./Edge"
 import Node from "./Node"
 import Button from "./Button"
 import InfoBox from "./InfoBox"
-import { GRAPH_A11Y_TEXT, getGraphA11yDescription, getGraphA11yName } from "./a11y"
+import {
+  GRAPH_A11Y_TEXT,
+  getGraphA11yDescription,
+  getGraphA11yName,
+  getNodeA11yLabel,
+} from "./a11y"
 import GraphCanvas, { NODE_DROPSHADOW_FILTER_ID } from "./GraphCanvas"
 import Sidebar from "./Sidebar"
 import { numCredits, transformPoint, formatTransform } from "./util"
@@ -1264,6 +1269,11 @@ export class Graph extends React.Component {
             xPos={this.state.infoBoxXPos}
             yPos={this.state.infoBoxYPos}
             nodeId={this.state.infoBoxNodeId}
+            courseLabel={getNodeA11yLabel(
+              this.state.nodesJSON[this.state.infoBoxNodeId]?.text?.map(
+                textTag => textTag.text
+              ) ?? []
+            )}
           />
         </GraphCanvas>
       </div>

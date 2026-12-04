@@ -1,6 +1,10 @@
+import React from "react"
+import { getInfoBoxA11yLabel } from "./a11y"
+
 interface InfoBoxProps {
   showInfoBox: boolean
   nodeId: string
+  courseLabel?: string
   xPos: number
   yPos: number
   onClick: () => void
@@ -11,6 +15,7 @@ interface InfoBoxProps {
 export default function InfoBox({
   showInfoBox,
   nodeId,
+  courseLabel,
   xPos,
   yPos,
   onClick,
@@ -43,11 +48,24 @@ export default function InfoBox({
     y: yPos + 30 / 2 + 6,
   }
 
+  // Lets keyboard users open the course's information, like a native button
+  const onKeyDown = (event: React.KeyboardEvent<SVGGElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      onClick()
+    }
+  }
+
   return (
     <g
       id="infoBox"
       className={className}
+      role="button"
+      aria-label={getInfoBoxA11yLabel(courseLabel || nodeId.toUpperCase())}
+      aria-hidden={showInfoBox ? undefined : true}
+      tabIndex={showInfoBox ? 0 : undefined}
       onClick={onClick}
+      onKeyDown={showInfoBox ? onKeyDown : undefined}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >

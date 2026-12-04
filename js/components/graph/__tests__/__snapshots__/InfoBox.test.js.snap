@@ -2,8 +2,11 @@
 
 exports[`InfoBox should match snapshot 1`] = `
 <g
+  aria-hidden="true"
+  aria-label="More information about AAA100"
   class="tooltip-group-hidden"
   id="infoBox"
+  role="button"
 >
   <rect
     fill="white"
