@@ -2,7 +2,6 @@ import React from "react"
 
 interface ButtonProps {
   divId?: string
-  mouseDown?: () => void
   onClick?: React.MouseEventHandler<HTMLButtonElement>
   mouseUp?: () => void
   onMouseEnter?: () => void
@@ -15,7 +14,6 @@ interface ButtonProps {
 
 export default function Button({
   divId,
-  mouseDown,
   onClick,
   mouseUp,
   onMouseEnter,
@@ -29,7 +27,6 @@ export default function Button({
     <button
       id={divId}
       className="graph-control-button"
-      onMouseDown={mouseDown}
       onClick={onClick}
       onMouseUp={mouseUp}
       onMouseEnter={onMouseEnter}
