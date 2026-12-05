@@ -209,6 +209,155 @@ export function totalSelectedCredits(state: GraphState): number {
 }
 
 /**
+ * Update the status of the Edge, based on the status of the Node/Bool it points from/to.
+ */
+export function updateEdgeStatus(
+  state: GraphState,
+  status: "missing" | "inactive" | "takeable" | "active" | undefined,
+  edgeID: string,
+  source: string,
+  target: string
+): GraphState {
+  if (!status) {
+    status = computeEdgeStatus(state, source, target)
+  }
+  state.edgesStatus[edgeID] = status
+  return state
+}
+
+/**
+ * Update the Bool's state at any moment given the prereqs and current state.
+ */
+export function updateNodeBool(state: GraphState, boolId: string): GraphState {
+  const newState = computeBoolStatus(state, boolId)
+  const childs = state.connections.children[boolId]
+  const inEdges = state.connections.inEdges[boolId]
+  const outEdges = state.connections.outEdges[boolId]
+
+  state.boolsStatus[boolId] = newState
+
+  localStorage.setItem(boolId, newState)
+  childs.forEach(node => {
+    updateNode(state, node, true)
+  })
+  const allEdges = outEdges.concat(inEdges)
+  allEdges.forEach(edge => {
+    const currentEdge = state.edgesJSON[edge]
+    updateEdgeStatus(
+      state,
+      undefined,
+      currentEdge.id_,
+      currentEdge.source,
+      currentEdge.target
+    )
+  })
+  return state
+}
+
+/**
+ * Update the state/status of a node (and its children/edges).
+ * @param recursive whether we should recurse on its children
+ */
+export function updateNode(
+  state: GraphState,
+  nodeId: string,
+  recursive: boolean
+): GraphState {
+  const newState = computeNodeStatus(state, nodeId)
+
+  const childs = state.connections.children[nodeId]
+  const status = state.nodesStatus[nodeId]?.status || state.boolsStatus[nodeId]
+
+  // Updating the children will be unnecessary if the selected state of the current node has not
+  // changed, and the original state was not 'missing'
+  const allEdges =
+    state.connections.inEdges[nodeId]?.concat(state.connections.outEdges[nodeId]) || []
+
+  if (
+    ["active", "overridden"].includes(newState) &&
+    ["active", "overridden"].includes(status) &&
+    status !== "missing"
+  ) {
+    localStorage.setItem(nodeId, newState)
+
+    if (nodeId in state.nodesStatus) {
+      const nodeStatusEntry = { ...state.nodesStatus[nodeId] }
+      nodeStatusEntry.status = newState
+      state.nodesStatus[nodeId] = nodeStatusEntry
+    } else if (nodeId in state.boolsStatus) {
+      state.boolsStatus[nodeId] = newState
+    }
+
+    allEdges.forEach(edge => {
+      const currentEdge = state.edgesJSON[edge]
+      updateEdgeStatus(
+        state,
+        undefined,
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
+    })
+    return state
+  }
+
+  if (recursive) {
+    if (nodeId in state.nodesStatus) {
+      const nodesStatusEntry = { ...state.nodesStatus[nodeId] }
+      nodesStatusEntry.status = newState
+      state.nodesStatus[nodeId] = nodesStatusEntry
+    } else if (nodeId in state.boolsStatus) {
+      state.boolsStatus[nodeId] = newState
+    }
+
+    localStorage.setItem(nodeId, newState)
+    childs?.forEach(n => {
+      if (state.nodesStatus[n]) {
+        updateNode(state, n, true)
+      } else if (state.boolsJSON[n]) {
+        updateNodeBool(state, n)
+      }
+    })
+    allEdges.forEach(edge => {
+      const currentEdge = state.edgesJSON[edge]
+      updateEdgeStatus(
+        state,
+        undefined,
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
+    })
+  } else {
+    const nodesStatusEntry = { ...state.nodesStatus[nodeId] }
+    nodesStatusEntry.status = newState
+    state.nodesStatus[nodeId] = nodesStatusEntry
+
+    allEdges.forEach(edge => {
+      const currentEdge = state.edgesJSON[edge]
+      updateEdgeStatus(
+        state,
+        undefined,
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
+    })
+    localStorage.setItem(nodeId, newState)
+  }
+  return state
+}
+
+/** Controls the selection and deselection of a node by switching states and updating the graph */
+export function toggleSelection(state: GraphState, nodeId: string): GraphState {
+  const nodesStatusEntry = { ...state.nodesStatus[nodeId] }
+  nodesStatusEntry.selected = !nodesStatusEntry.selected
+  state.nodesStatus[nodeId] = nodesStatusEntry
+  updateNode(state, nodeId, true)
+  return state
+}
+
+/**
  * Cross check with the selected focus prerequisites.
  */
 export function focusPrereqsBool(state: GraphState, boolId: string): GraphState {
@@ -223,7 +372,13 @@ export function focusPrereqsBool(state: GraphState, boolId: string): GraphState 
   inEdges?.forEach(edge => {
     const currentEdge = state.edgesJSON[edge]
     if (!isSelected(state, currentEdge.source)) {
-      state.edgesStatus[currentEdge.id_] = "missing"
+      updateEdgeStatus(
+        state,
+        "missing",
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
     }
   })
   parents?.forEach(node => {
@@ -252,11 +407,60 @@ export function focusPrereqs(state: GraphState, nodeId: string): GraphState {
   inEdges?.forEach(edge => {
     const currentEdge = state.edgesJSON[edge]
     if (!isSelected(state, currentEdge.source)) {
-      state.edgesStatus[currentEdge.id_] = "missing"
+      updateEdgeStatus(
+        state,
+        "missing",
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
     }
   })
   parents?.forEach(node => {
     state.nodesStatus[node] ? focusPrereqs(state, node) : focusPrereqsBool(state, node)
+  })
+  return state
+}
+
+/**
+ * Remove the focus preqrequisites if the focus is unselected.
+ */
+export function unfocusPrereqsBool(state: GraphState, boolId: string): GraphState {
+  updateNodeBool(state, boolId)
+  const parents = state.connections.parents[boolId]
+  parents.forEach(node => {
+    state.nodesStatus[node]
+      ? unfocusPrereqs(state, node)
+      : unfocusPrereqsBool(state, node)
+  })
+  return state
+}
+
+/**
+ * Resets 'missing' nodes and edges to the previous statuses:
+ *  active, inactive, overridden, takeable
+ */
+export function unfocusPrereqs(state: GraphState, nodeId: string): GraphState {
+  state.highlightedNodesDeps = []
+  updateNode(state, nodeId, false)
+  const parents = state.connections.parents[nodeId]
+  const inEdges = state.connections.inEdges[nodeId]
+  parents?.forEach(node => {
+    state.nodesStatus[node]
+      ? unfocusPrereqs(state, node)
+      : unfocusPrereqsBool(state, node)
+  })
+  inEdges?.forEach(edge => {
+    if (state.edgesStatus[edge] === "missing") {
+      const currentEdge = state.edgesJSON[edge]
+      updateEdgeStatus(
+        state,
+        undefined,
+        currentEdge.id_,
+        currentEdge.source,
+        currentEdge.target
+      )
+    }
   })
   return state
 }
