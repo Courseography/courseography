@@ -10,6 +10,8 @@
 - Made the sidebar's remove ("X") buttons for selected courses work with the keyboard and gave them accessible names (e.g. "Remove CSC108H1"), and added a visible focus outline to the Reset Selections button
 - Made the sidebar's selected courses and search results work with the keyboard and screen readers: selected courses open their information with Enter/Space, and search results select their course with Enter/Space and announce whether it is selected
 - Added an accessible name and description to the graph SVG, labelled its course areas and courses groups, labelled each course with its text, and hid decorative parts (arrows, and/or nodes, region shapes, and shadow and blur effects) from screen readers
+- Added alt text to the graph and timetable images in the export modal, naming the timetable's session (e.g. "Exported image of your Fall timetable")
+- Made the graph's Info tooltip screen reader and keyboard accessible (labelled with its course, hidden from screen readers while not shown, and opened with Enter/Space)
 - Changed the colour of hybrid nodes to avoid a visual clash with the darkened background when selecting a focus
 - Updated section codes on the grid page to match the official timetable builder (listed as LEC/TUT/PRA instead of L/T/P)
 - Updated text on the course panel of the grid page to better communicate the panel's behaviour
@@ -18,6 +20,7 @@
 
 ### 🐛 Bug fixes
 
+- Fixed the hidden Info tooltip on the graph still catching clicks and opening the course popup
 - Fixed the export modal not loading the graph or timetable image when opened
 - Added an error message to the export modal when the graph or timetable image fails to load
 - Added an error message to the export modal when the PDF or ICS calendar download fails
@@ -71,6 +74,7 @@
 - Fixed type-only Typescript imports and added `verbatimModuleSyntax: true` to `tsconfig.json`
 - Extracted `js/components/grid/calendar.js.jsx` into TypeScript components
 - Extracted `js/components/graph/Graph.js` focusPrereqs functions into `js/components/graph/graphState.ts`
+- Extracted `js/components/graph/Graph.js` functions (`unfocusPrereqs`, `toggleSelection`, `updateNode`) into `js/components/graph/graphState.ts`
 
 ## [0.8.1] - 2026-08-10
 
