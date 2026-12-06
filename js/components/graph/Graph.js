@@ -669,7 +669,8 @@ export class Graph extends React.Component {
   handleToggleSelection = nodeId => {
     this.setState(prevState => {
       const copy = this.createStateCopy(prevState)
-      return toggleSelection(copy, nodeId)
+      toggleSelection(copy, nodeId)
+      return copy
     })
   }
 
@@ -677,7 +678,8 @@ export class Graph extends React.Component {
   handleFocusPrereqs = nodeId => {
     this.setState(prevState => {
       const copy = this.createStateCopy(prevState)
-      return focusPrereqs(copy, nodeId)
+      focusPrereqs(copy, nodeId)
+      return copy
     })
   }
 
@@ -688,7 +690,8 @@ export class Graph extends React.Component {
   handleUnfocusPrereqs = nodeId => {
     this.setState(prevState => {
       const copy = this.createStateCopy(prevState)
-      return unfocusPrereqs(copy, nodeId)
+      unfocusPrereqs(copy, nodeId)
+      return copy
     })
   }
 

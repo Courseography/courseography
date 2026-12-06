@@ -215,18 +215,17 @@ export function updateEdgeStatus(
   edgeID: string,
   source: string,
   target: string
-): GraphState {
+): void {
   if (!status) {
     status = computeEdgeStatus(state, source, target)
   }
   state.edgesStatus[edgeID] = status
-  return state
 }
 
 /**
  * Update the Bool's state at any moment given the prereqs and current state.
  */
-export function updateNodeBool(state: GraphState, boolId: string): GraphState {
+export function updateNodeBool(state: GraphState, boolId: string): void {
   const newState = computeBoolStatus(state, boolId)
   const childs = state.connections.children[boolId]
   const inEdges = state.connections.inEdges[boolId]
@@ -249,7 +248,6 @@ export function updateNodeBool(state: GraphState, boolId: string): GraphState {
       currentEdge.target
     )
   })
-  return state
 }
 
 /**
@@ -260,7 +258,7 @@ export function updateNode(
   state: GraphState,
   nodeId: string,
   recursive: boolean
-): GraphState {
+): void {
   const newState = computeNodeStatus(state, nodeId)
 
   const childs = state.connections.children[nodeId]
@@ -296,7 +294,7 @@ export function updateNode(
         currentEdge.target
       )
     })
-    return state
+    return
   }
 
   if (recursive) {
@@ -343,28 +341,26 @@ export function updateNode(
     })
     localStorage.setItem(nodeId, newState)
   }
-  return state
 }
 
 /** Controls the selection and deselection of a node by switching states and updating the graph */
-export function toggleSelection(state: GraphState, nodeId: string): GraphState {
+export function toggleSelection(state: GraphState, nodeId: string): void {
   const nodesStatusEntry = { ...state.nodesStatus[nodeId] }
   nodesStatusEntry.selected = !nodesStatusEntry.selected
   state.nodesStatus[nodeId] = nodesStatusEntry
   updateNode(state, nodeId, true)
-  return state
 }
 
 /**
  * Cross check with the selected focus prerequisites.
  */
-export function focusPrereqsBool(state: GraphState, boolId: string): GraphState {
+export function focusPrereqsBool(state: GraphState, boolId: string): void {
   const status = state.boolsStatus[boolId]
   const inEdges = state.connections.inEdges[boolId]
   const parents = state.connections.parents[boolId]
   // Check if there are any missing prerequisites.
   if (status === "active") {
-    return state
+    return
   }
   state.boolsStatus[boolId] = "missing"
   inEdges?.forEach(edge => {
@@ -382,16 +378,15 @@ export function focusPrereqsBool(state: GraphState, boolId: string): GraphState 
   parents?.forEach(node => {
     state.nodesStatus[node] ? focusPrereqs(state, node) : focusPrereqsBool(state, node)
   })
-  return state
 }
 
 /** Sets the status of all missing prerequisites to 'missing' */
-export function focusPrereqs(state: GraphState, nodeId: string): GraphState {
+export function focusPrereqs(state: GraphState, nodeId: string): void {
   const status = state.nodesStatus[nodeId]?.status
   const inEdges = state.connections.inEdges[nodeId]
   const parents = state.connections.parents[nodeId]
   if (!["inactive", "overridden", "takeable"].includes(status)) {
-    return state
+    return
   }
 
   let nodesStatus: Record<string, GraphNodeStatus> = state.nodesStatus
@@ -417,13 +412,12 @@ export function focusPrereqs(state: GraphState, nodeId: string): GraphState {
   parents?.forEach(node => {
     state.nodesStatus[node] ? focusPrereqs(state, node) : focusPrereqsBool(state, node)
   })
-  return state
 }
 
 /**
  * Remove the focus preqrequisites if the focus is unselected.
  */
-export function unfocusPrereqsBool(state: GraphState, boolId: string): GraphState {
+export function unfocusPrereqsBool(state: GraphState, boolId: string): void {
   updateNodeBool(state, boolId)
   const parents = state.connections.parents[boolId]
   parents.forEach(node => {
@@ -431,14 +425,13 @@ export function unfocusPrereqsBool(state: GraphState, boolId: string): GraphStat
       ? unfocusPrereqs(state, node)
       : unfocusPrereqsBool(state, node)
   })
-  return state
 }
 
 /**
  * Resets 'missing' nodes and edges to the previous statuses:
  *  active, inactive, overridden, takeable
  */
-export function unfocusPrereqs(state: GraphState, nodeId: string): GraphState {
+export function unfocusPrereqs(state: GraphState, nodeId: string): void {
   state.highlightedNodesDeps = []
   updateNode(state, nodeId, false)
   const parents = state.connections.parents[nodeId]
@@ -460,5 +453,4 @@ export function unfocusPrereqs(state: GraphState, nodeId: string): GraphState {
       )
     }
   })
-  return state
 }
