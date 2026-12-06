@@ -1,3 +1,5 @@
+import type { NodeStatus } from "./graphState"
+
 /**
  * Accessible names and descriptions for the graph's SVG, read out by screen readers.
  *
@@ -14,6 +16,13 @@ export const GRAPH_A11Y_TEXT = {
   regionsGroup: "Course areas",
   nodesGroup: "Courses",
   infoBoxLabelPrefix: "More information about",
+  /** Descriptions of a course node's status, which the graph shows only visually */
+  nodeStatusDescriptions: {
+    active: "Selected, all prerequisites satisfied",
+    overridden: "Selected, some prerequisites missing",
+    takeable: "Not selected, all prerequisites satisfied",
+    inactive: "Not selected, some prerequisites missing",
+  },
 } as const
 
 /**
@@ -43,6 +52,15 @@ export function getNodeA11yLabel(textLines: string[]): string {
  */
 export function getInfoBoxA11yLabel(courseLabel: string): string {
   return `${GRAPH_A11Y_TEXT.infoBoxLabelPrefix} ${courseLabel}`
+}
+
+/**
+ * Returns the accessible description of a course node's status, e.g. "Selected, some
+ * prerequisites missing".
+ * @param status The course's status, as computed from its selection and prerequisites
+ */
+export function getNodeA11yDescription(status: NodeStatus): string {
+  return GRAPH_A11Y_TEXT.nodeStatusDescriptions[status]
 }
 
 /** Number of area names given as examples in the graph's description */
