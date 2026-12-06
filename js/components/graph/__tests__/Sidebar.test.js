@@ -231,7 +231,6 @@ describe("Sidebar", () => {
 })
 
 describe("Sidebar remove buttons", () => {
-  /** Renders the sidebar with CSC108H1 selected, returning its click handlers */
   const renderWithSelectedCourse = () => {
     const xClick = jest.fn()
     const courseClick = jest.fn()
