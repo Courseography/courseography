@@ -263,9 +263,12 @@ describe("Sidebar remove buttons", () => {
     expect(courseClick).not.toHaveBeenCalled()
   })
 
-  it.each(["{Enter}", " "])(
+  it.each([
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ])(
     "removes the course when %s is pressed on the focused button",
-    async key => {
+    async (_keyName, key) => {
       const user = userEvent.setup()
       const { xClick, courseClick } = renderWithSelectedCourse()
       screen.getByRole("button", { name: "Remove CSC108H1" }).focus()
