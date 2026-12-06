@@ -279,3 +279,82 @@ describe("Sidebar remove buttons", () => {
     }
   )
 })
+
+describe("Sidebar course buttons", () => {
+  const renderSidebar = () => {
+    const courseClick = jest.fn()
+    const handledOn = []
+    const sidebarItemClick = jest.fn(event => {
+      handledOn.push(event.currentTarget)
+    })
+    render(
+      <Sidebar
+        fceCount={0.5}
+        activeCourses={new Set(["CSC108H1"])}
+        courses={[
+          ["csc108h1", "CSC108H1"],
+          ["csc148h1", "CSC148H1"],
+        ]}
+        courseClick={courseClick}
+        sidebarItemClick={sidebarItemClick}
+      />
+    )
+    return { courseClick, sidebarItemClick, handledOn }
+  }
+
+  const search = async (user, query) => {
+    await user.type(screen.getByTestId("test-search-bar"), query)
+  }
+
+  it("names each selected course's button after the course's information", () => {
+    renderSidebar()
+    expect(
+      screen.getByRole("button", { name: "More information about CSC108H1" })
+        .textContent
+    ).toBe("CSC108H1")
+  })
+
+  it.each([
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ])(
+    "opens a selected course's information when %s is pressed on its button",
+    async (_keyName, key) => {
+      const user = userEvent.setup()
+      const { courseClick } = renderSidebar()
+      screen.getByRole("button", { name: "More information about CSC108H1" }).focus()
+      await user.keyboard(key)
+      expect(courseClick).toHaveBeenCalledTimes(1)
+      expect(courseClick).toHaveBeenCalledWith("csc108h1")
+    }
+  )
+
+  it("shows each search result as a button with whether its course is selected", async () => {
+    const user = userEvent.setup()
+    renderSidebar()
+    await search(user, "CSC")
+    expect(
+      screen.getByRole("button", { name: "CSC108H1" }).getAttribute("aria-pressed")
+    ).toBe("true")
+    expect(
+      screen.getByRole("button", { name: "CSC148H1" }).getAttribute("aria-pressed")
+    ).toBe("false")
+  })
+
+  it.each([
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ])(
+    "selects a search result when %s is pressed on its button",
+    async (_keyName, key) => {
+      const user = userEvent.setup()
+      const { sidebarItemClick, handledOn } = renderSidebar()
+      await search(user, "CSC148")
+      screen.getByRole("button", { name: "CSC148H1" }).focus()
+      await user.keyboard(key)
+      expect(sidebarItemClick).toHaveBeenCalledTimes(1)
+      expect(handledOn[0].tagName).toBe("LI")
+      expect(handledOn[0].getAttribute("data-node-id")).toBe("csc148h1")
+    }
+  )
+})
