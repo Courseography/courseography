@@ -17,6 +17,10 @@ export type GraphState = Pick<
   highlightedNodesDeps: string[]
 }
 
+export type EdgeStatus = "missing" | "inactive" | "takeable" | "active"
+export type NodeStatus = "active" | "takeable" | "overridden" | "inactive"
+export type BoolStatus = "active" | "inactive"
+
 /**
  * Checks if a node or bool node is currently selected or active.
  * @param state
@@ -139,10 +143,7 @@ export function arePrereqsSatisfiedHybrid(state: GraphState, nodeId: string): bo
  * @param nodeId
  * @return the node's new status
  */
-export function computeNodeStatus(
-  state: GraphState,
-  nodeId: string
-): "active" | "takeable" | "overridden" | "inactive" {
+export function computeNodeStatus(state: GraphState, nodeId: string): NodeStatus {
   if (state.hybridsJSON[nodeId]) {
     return arePrereqsSatisfiedHybrid(state, nodeId) ? "active" : "inactive"
   }
@@ -161,10 +162,7 @@ export function computeNodeStatus(
  * @param boolId
  * @return the bool's new status
  */
-export function computeBoolStatus(
-  state: GraphState,
-  boolId: string
-): "active" | "inactive" {
+export function computeBoolStatus(state: GraphState, boolId: string): BoolStatus {
   return arePrereqsSatisfiedBool(state, boolId) ? "active" : "inactive"
 }
 
@@ -179,7 +177,7 @@ export function computeEdgeStatus(
   state: GraphState,
   source: string,
   target: string
-): "missing" | "inactive" | "takeable" | "active" {
+): EdgeStatus {
   const targetStatus = state.nodesStatus[target]
     ? state.nodesStatus[target].status
     : state.boolsStatus[target]
@@ -213,7 +211,7 @@ export function totalSelectedCredits(state: GraphState): number {
  */
 export function updateEdgeStatus(
   state: GraphState,
-  status: "missing" | "inactive" | "takeable" | "active" | undefined,
+  status: EdgeStatus | undefined,
   edgeID: string,
   source: string,
   target: string
