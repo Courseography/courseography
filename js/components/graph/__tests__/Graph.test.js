@@ -195,6 +195,33 @@ describe("Course node keyboard access", () => {
   )
 
   it.each([
+    ["Cmd", "{Meta>}{Enter}{/Meta}"],
+    ["Ctrl", "{Control>}{Enter}{/Control}"],
+    ["Alt", "{Alt>}{Enter}{/Alt}"],
+  ])(
+    "doesn't select a course when Enter is pressed with %s",
+    async (_keyName, keys) => {
+      const user = userEvent.setup()
+      await TestGraph.build()
+      const aaa100 = courseButton("AAA100")
+      aaa100.focus()
+      await user.keyboard(keys)
+      expect(aaa100.getAttribute("aria-pressed")).toBe("false")
+      expect(screen.queryByTestId("test AAA100")).toBeNull()
+    }
+  )
+
+  it("selects a course only once when Enter is held down", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    const aaa100 = courseButton("AAA100")
+    aaa100.focus()
+    // Holding Enter sends a second keydown with `repeat`, which would deselect it again
+    await user.keyboard("{Enter>2}")
+    expect(aaa100.classList.contains("active")).toBe(true)
+  })
+
+  it.each([
     ["I", "I"],
     ["i", "i"],
   ])("opens a course's information when %s is pressed on it", async (_keyName, key) => {
