@@ -904,6 +904,21 @@ g.node > rect {
   stroke: var(--color-black);
 }
 
+g.node:focus {
+  outline: none;
+}
+
+g.node .node-focus-ring {
+  display: none;
+  fill: none;
+  stroke: var(--primary-color);
+  stroke-width: 2px;
+}
+
+g.node:focus-visible .node-focus-ring {
+  display: inline;
+}
+
 g.hybrid {
   cursor: default;
 }

@@ -3,6 +3,8 @@ import type { GraphNodeJSON } from "./types"
 import { getNodeA11yDescription, getNodeA11yLabel } from "./a11y"
 import type { NodeStatus } from "./graphState"
 
+const FOCUS_RING_GAP = 4
+
 interface NodeProps {
   className: string
   editMode?: boolean
@@ -16,6 +18,8 @@ interface NodeProps {
   onMouseLeave?: () => void
   onWheel?: React.WheelEventHandler
   onKeyDown?: React.KeyboardEventHandler
+  onFocus?: React.FocusEventHandler
+  onBlur?: React.FocusEventHandler
   status?: string
   a11yStatus?: NodeStatus
   transform?: string
@@ -76,6 +80,8 @@ export default function Node(props: NodeProps) {
     textRendering: "geometricPrecision",
     shapeRendering: "geometricPrecision",
     onKeyDown: props.onKeyDown,
+    onFocus: props.onFocus,
+    onBlur: props.onBlur,
     onWheel: props.onWheel,
     onMouseEnter: props.onMouseEnter,
     onMouseLeave: props.onMouseLeave,
@@ -105,6 +111,18 @@ export default function Node(props: NodeProps) {
     fill: props.JSON.fill,
   }
 
+  const selectable = !props.hybrid
+  const selected = props.a11yStatus === "active" || props.a11yStatus === "overridden"
+  const a11yAttrs = selectable
+    ? {
+        role: "button",
+        tabIndex: 0,
+        "aria-pressed": selected,
+        "aria-keyshortcuts": "I",
+        onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+      }
+    : { role: "img" }
+
   const textXOffset = props.JSON.pos[0] + props.JSON.width / 2
   const textYOffset = props.JSON.pos[1] + props.JSON.height / 2
   const singleLine = props.className === "node" && props.JSON.text.length === 1
@@ -116,11 +134,22 @@ export default function Node(props: NodeProps) {
       className={newClassName}
       data-testid={getDataTestId()}
       transform={props.transform}
-      role="img"
+      {...a11yAttrs}
       aria-label={getNodeA11yLabel(props.JSON.text.map(textTag => textTag.text))}
     >
       {props.a11yStatus && <desc>{getNodeA11yDescription(props.a11yStatus)}</desc>}
       {ellipse}
+      {selectable && (
+        <rect
+          className="node-focus-ring"
+          x={rectAttrs.x - FOCUS_RING_GAP}
+          y={rectAttrs.y - FOCUS_RING_GAP}
+          width={rectAttrs.width + 2 * FOCUS_RING_GAP}
+          height={rectAttrs.height + 2 * FOCUS_RING_GAP}
+          rx={8 + FOCUS_RING_GAP}
+          ry={8 + FOCUS_RING_GAP}
+        />
+      )}
       <rect
         {...rectAttrs}
         style={rectStyle}
