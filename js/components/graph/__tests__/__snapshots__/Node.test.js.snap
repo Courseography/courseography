@@ -2,7 +2,6 @@
 
 exports[`Course Node should match snapshot 1`] = `
 <g
-  aria-keyshortcuts="I"
   aria-label="CSC108"
   aria-pressed="false"
   class="node takeable"
@@ -13,15 +12,6 @@ exports[`Course Node should match snapshot 1`] = `
   tabindex="0"
   text-rendering="geometricPrecision"
 >
-  <rect
-    class="node-focus-ring"
-    height="38"
-    rx="12"
-    ry="12"
-    width="73"
-    x="590.294128"
-    y="34.09390799999999"
-  />
   <rect
     filter="url(#undefined)"
     height="30"

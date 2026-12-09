@@ -295,8 +295,7 @@ export class Graph extends React.Component {
   }
 
   /**
-   * Lets keyboard users select a course with Enter or Space, like a click, and open
-   * its information with I, like the Info tooltip.
+   * Lets keyboard users select a course with Enter or Space, like a click.
    * @param {React.KeyboardEvent} event
    */
   nodeKeyDown = event => {
@@ -306,9 +305,6 @@ export class Graph extends React.Component {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault()
       this.nodeClick(event)
-    } else if (event.key === "i" || event.key === "I") {
-      event.preventDefault()
-      this.handleCourseClick(event.currentTarget.id)
     }
   }
 
@@ -331,9 +327,9 @@ export class Graph extends React.Component {
   }
 
   /**
-   * If a node is out of view, pans the graph to centre it, so the courses around it are
-   * in view too. Nodes already in view don't move the graph. The graph is panned by
-   * changing its viewBox, so browsers don't scroll focused nodes into view.
+   * If a node is out of view, pans the graph the minimal amount to bring it into view,
+   * with a margin from the edge. Nodes already in view don't move the graph. The graph
+   * is panned by changing its viewBox, so browsers don't scroll focused nodes into view.
    * @param {SVGGElement} node
    */
   panNodeIntoView = node => {
@@ -347,11 +343,11 @@ export class Graph extends React.Component {
     const nodeRect = node.getBoundingClientRect()
     const svgRect = svg.getBoundingClientRect()
     const offset = (nodeStart, nodeEnd, viewStart, viewEnd) => {
-      if (
-        nodeStart < viewStart + PAN_INTO_VIEW_MARGIN ||
-        nodeEnd > viewEnd - PAN_INTO_VIEW_MARGIN
-      ) {
-        return (nodeStart + nodeEnd) / 2 - (viewStart + viewEnd) / 2
+      if (nodeStart < viewStart + PAN_INTO_VIEW_MARGIN) {
+        return nodeStart - (viewStart + PAN_INTO_VIEW_MARGIN)
+      }
+      if (nodeEnd > viewEnd - PAN_INTO_VIEW_MARGIN) {
+        return nodeEnd - (viewEnd - PAN_INTO_VIEW_MARGIN)
       }
       return 0
     }

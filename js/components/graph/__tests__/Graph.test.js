@@ -158,7 +158,6 @@ describe("Course node keyboard access", () => {
     const aaa100 = courseButton("AAA100")
     expect(aaa100.getAttribute("tabindex")).toBe("0")
     expect(aaa100.getAttribute("aria-pressed")).toBe("false")
-    expect(aaa100.getAttribute("aria-keyshortcuts")).toBe("I")
     expect(document.querySelector("#nodes .hybrid").hasAttribute("tabindex")).toBe(
       false
     )
@@ -221,17 +220,6 @@ describe("Course node keyboard access", () => {
     expect(aaa100.classList.contains("active")).toBe(true)
   })
 
-  it.each([
-    ["I", "I"],
-    ["i", "i"],
-  ])("opens a course's information when %s is pressed on it", async (_keyName, key) => {
-    const user = userEvent.setup()
-    await TestGraph.build()
-    courseButton("AAA100").focus()
-    await user.keyboard(key)
-    expect(await screen.findByText(/AAA Thinking/)).not.toBeNull()
-  })
-
   it("shows a course's missing prerequisites and Info tooltip while it's focused", async () => {
     await TestGraph.build()
     // AAA201 and AAA102 => AAA303
@@ -276,16 +264,22 @@ describe("Course node keyboard access", () => {
     return [x, y]
   }
 
-  it("centres a focused course that's out of view", async () => {
-    await TestGraph.build()
-    // 30 pixels past the right edge, and in view vertically
-    const [x, y] = layOutGraph({ left: 480, right: 530, top: 100, bottom: 130 })
-    act(() => courseButton("AAA100").focus())
-    const [newX, newY] = getViewBox().split(" ").map(Number)
-    // From AAA100's centre (505) to the view's centre (250)
-    expect(newX).toBeCloseTo(x + 255)
-    expect(newY).toBeCloseTo(y)
-  })
+  it.each([
+    ["right", { left: 480, right: 530, top: 100, bottom: 130 }, 50, 0],
+    ["left", { left: -30, right: 20, top: 100, bottom: 130 }, -50, 0],
+    ["bottom", { left: 100, right: 150, top: 380, bottom: 410 }, 0, 30],
+    ["top", { left: 100, right: 150, top: -20, bottom: 10 }, 0, -40],
+  ])(
+    "pans a focused course past the %s edge just far enough to be in view",
+    async (_edge, aaa100Rect, dx, dy) => {
+      await TestGraph.build()
+      const [x, y] = layOutGraph(aaa100Rect)
+      act(() => courseButton("AAA100").focus())
+      const [newX, newY] = getViewBox().split(" ").map(Number)
+      expect(newX).toBeCloseTo(x + dx)
+      expect(newY).toBeCloseTo(y + dy)
+    }
+  )
 
   it("doesn't pan to a focused course that's already in view", async () => {
     await TestGraph.build()
@@ -659,7 +653,10 @@ describe("Dependency Highlighting", () => {
     const user = userEvent.setup()
     await user.click(screen.getByTestId("test-sidebar-button"))
     await user.type(screen.getByTestId("test-search-bar"), "AAA303")
-    const searchResult = screen.getByRole("button", { name: "AAA303" })
+    const searchResult = within(screen.getByTestId("test-searchDropdown")).getByRole(
+      "button",
+      { name: "AAA303" }
+    )
     expect(searchResult.getAttribute("aria-pressed")).toBe("false")
     searchResult.focus()
     await user.keyboard("{Enter}")

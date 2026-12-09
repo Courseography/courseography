@@ -3,8 +3,6 @@ import type { GraphNodeJSON } from "./types"
 import { getNodeA11yDescription, getNodeA11yLabel } from "./a11y"
 import type { NodeStatus } from "./graphState"
 
-const FOCUS_RING_GAP = 4
-
 interface NodeProps {
   className: string
   editMode?: boolean
@@ -118,7 +116,6 @@ export default function Node(props: NodeProps) {
         role: "button",
         tabIndex: 0,
         "aria-pressed": selected,
-        "aria-keyshortcuts": "I",
         onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
       }
     : { role: "img" }
@@ -139,17 +136,6 @@ export default function Node(props: NodeProps) {
     >
       {props.a11yStatus && <desc>{getNodeA11yDescription(props.a11yStatus)}</desc>}
       {ellipse}
-      {selectable && (
-        <rect
-          className="node-focus-ring"
-          x={rectAttrs.x - FOCUS_RING_GAP}
-          y={rectAttrs.y - FOCUS_RING_GAP}
-          width={rectAttrs.width + 2 * FOCUS_RING_GAP}
-          height={rectAttrs.height + 2 * FOCUS_RING_GAP}
-          rx={8 + FOCUS_RING_GAP}
-          ry={8 + FOCUS_RING_GAP}
-        />
-      )}
       <rect
         {...rectAttrs}
         style={rectStyle}
