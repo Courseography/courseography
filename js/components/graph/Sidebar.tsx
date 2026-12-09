@@ -92,7 +92,6 @@ export default function Sidebar({
         <ul className={masterDropdown} data-testid="test-searchDropdown">
           {results?.map(([resultId, resultLabel]) => (
             <li
-              aria-label="test-li"
               key={`search ${resultId}`}
               className="dropdown-item"
               onClick={sidebarItemClick}
@@ -100,7 +99,13 @@ export default function Sidebar({
               onMouseEnter={onHover}
               onMouseLeave={onMouseLeave}
             >
-              {resultLabel}
+              <button
+                type="button"
+                className="sidebar-course-button"
+                aria-pressed={activeCourses?.has(resultLabel) ?? false}
+              >
+                {resultLabel}
+              </button>
             </li>
           ))}
         </ul>
@@ -130,7 +135,13 @@ export default function Sidebar({
               onMouseEnter={onHover}
               onMouseLeave={onMouseLeave}
             >
-              {course}
+              <button
+                type="button"
+                className="sidebar-course-button"
+                aria-label={`More information about ${course}`}
+              >
+                {course}
+              </button>
               <Button
                 text="X"
                 ariaLabel={`Remove ${course}`}

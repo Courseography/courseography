@@ -625,6 +625,33 @@ div.sidebar.collapsed {
   text-align: center;
 }
 
+.sidebar-course-button {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  padding: 2px 0;
+  text-decoration: inherit;
+}
+
+.sidebar-course-button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+.course-selection .graph-control-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.course-selection .sidebar-course-button,
+.course-selection .graph-control-button {
+  vertical-align: middle;
+}
+
+.dropdown-item .sidebar-course-button {
+  width: 100%;
+}
+
 .reset-selections {
   background-color: var(--background-color);
   border: 0;
@@ -666,6 +693,10 @@ div.sidebar.collapsed {
   overflow: auto;
   padding-left: 0;
   text-align: center;
+}
+
+.search-dropdown:not(:empty) {
+  margin-top: 4px;
 }
 
 .dropdown-item {
