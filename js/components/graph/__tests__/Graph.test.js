@@ -653,4 +653,17 @@ describe("Dependency Highlighting", () => {
     await user.unhover(aaa100SelectedCourse)
     expect(aaa100Node.querySelector(".spotlight")).toBeNull()
   })
+
+  it("Pressing Enter on a course result in Sidebar search selects the course", async () => {
+    await TestGraph.build()
+    const user = userEvent.setup()
+    await user.click(screen.getByTestId("test-sidebar-button"))
+    await user.type(screen.getByTestId("test-search-bar"), "AAA303")
+    const searchResult = screen.getByRole("button", { name: "AAA303" })
+    expect(searchResult.getAttribute("aria-pressed")).toBe("false")
+    searchResult.focus()
+    await user.keyboard("{Enter}")
+    expect(screen.getByTestId("test AAA303")).not.toBeNull()
+    expect(searchResult.getAttribute("aria-pressed")).toBe("true")
+  })
 })
