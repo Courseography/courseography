@@ -89,9 +89,51 @@ describe("Graph accessibility", () => {
     for (const node of [courseNode, hybridNode]) {
       // The img role stops screen readers from navigating into the node's contents
       expect(node.getAttribute("role")).toBe("img")
-      expect(node.getAttribute("aria-label")).toBe(node.textContent)
+      const text = [...node.querySelectorAll("text")].map(t => t.textContent).join("")
+      expect(node.getAttribute("aria-label")).toBe(text)
     }
     expect(screen.getByRole("img", { name: "AAA100" }).id).toBe("aaa100")
+  })
+
+  it("describes each course's status, and not the hybrid nodes'", async () => {
+    await TestGraph.build()
+    const description = id =>
+      document.getElementById(id).querySelector("desc").textContent
+    expect(description("aaa100")).toBe("Not selected, all prerequisites satisfied")
+    expect(description("aaa201")).toBe("Not selected, some prerequisites missing")
+    expect(document.querySelector("#nodes .hybrid desc")).toBeNull()
+  })
+
+  it("updates a course's description when it or its prerequisites are selected", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    // AAA201 and AAA102 => AAA303
+    const aaa303 = document.getElementById("aaa303")
+    await user.click(screen.getByText("AAA303"))
+    expect(aaa303.classList.contains("overridden")).toBe(true)
+    expect(aaa303.querySelector("desc").textContent).toBe(
+      "Selected, some prerequisites missing"
+    )
+    await user.click(screen.getByText("AAA102"))
+    await user.click(screen.getByText("AAA201"))
+    expect(aaa303.classList.contains("active")).toBe(true)
+    expect(aaa303.querySelector("desc").textContent).toBe(
+      "Selected, all prerequisites satisfied"
+    )
+  })
+
+  it("keeps courses' descriptions while hovering marks them as missing", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    // AAA201 and AAA102 => AAA303
+    await user.hover(screen.getByText("AAA303"))
+    for (const id of ["aaa303", "aaa201"]) {
+      const node = document.getElementById(id)
+      expect(node.classList.contains("missing")).toBe(true)
+      expect(node.querySelector("desc").textContent).toBe(
+        "Not selected, some prerequisites missing"
+      )
+    }
   })
 
   it("keeps the spotlight around hovered courses inside the labelled node", async () => {

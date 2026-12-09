@@ -2,6 +2,7 @@ import {
   getGraphA11yDescription,
   getGraphA11yName,
   getInfoBoxA11yLabel,
+  getNodeA11yDescription,
   getNodeA11yLabel,
   GRAPH_A11Y_TEXT,
 } from "../a11y"
@@ -14,6 +15,17 @@ describe("getNodeA11yLabel", () => {
   it("joins text split over several lines", () => {
     expect(getNodeA11yLabel(["MAT224H1/", "MAT247H1"])).toBe("MAT224H1/MAT247H1")
     expect(getNodeA11yLabel(["CSC318/418/", "301/384"])).toBe("CSC318/418/301/384")
+  })
+})
+
+describe("getNodeA11yDescription", () => {
+  it.each([
+    ["active", "Selected, all prerequisites satisfied"],
+    ["overridden", "Selected, some prerequisites missing"],
+    ["takeable", "Not selected, all prerequisites satisfied"],
+    ["inactive", "Not selected, some prerequisites missing"],
+  ])("describes the %s status", (status, description) => {
+    expect(getNodeA11yDescription(status)).toBe(description)
   })
 })
 

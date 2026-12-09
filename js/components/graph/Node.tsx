@@ -1,6 +1,7 @@
 import React from "react"
 import type { GraphNodeJSON } from "./types"
-import { getNodeA11yLabel } from "./a11y"
+import { getNodeA11yDescription, getNodeA11yLabel } from "./a11y"
+import type { NodeStatus } from "./graphState"
 
 interface NodeProps {
   className: string
@@ -16,6 +17,7 @@ interface NodeProps {
   onWheel?: React.WheelEventHandler
   onKeyDown?: React.KeyboardEventHandler
   status?: string
+  a11yStatus?: NodeStatus
   transform?: string
   parents: string[]
   nodeDropshadowFilter?: string
@@ -117,6 +119,7 @@ export default function Node(props: NodeProps) {
       role="img"
       aria-label={getNodeA11yLabel(props.JSON.text.map(textTag => textTag.text))}
     >
+      {props.a11yStatus && <desc>{getNodeA11yDescription(props.a11yStatus)}</desc>}
       {ellipse}
       <rect
         {...rectAttrs}

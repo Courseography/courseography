@@ -23,6 +23,7 @@ import {
   focusPrereqs,
   unfocusPrereqs,
   toggleSelection,
+  computeNodeStatus,
 } from "./graphState"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
@@ -849,6 +850,7 @@ export class Graph extends React.Component {
               hybrid={false}
               parents={connections.parents[entry.id_]}
               status={nodesStatus[entry.id_].status}
+              a11yStatus={computeNodeStatus(this.state, entry.id_)}
               transform={formatTransform(entry.transform)}
               highlightDeps={highlightDeps}
               highlightFocus={highlightFocus}
