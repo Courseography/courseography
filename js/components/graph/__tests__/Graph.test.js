@@ -508,6 +508,41 @@ describe("Dependency Highlighting", () => {
     expect(aaa100Node.querySelector(".spotlight")).toBeNull()
   })
 
+  it("Hovering over a selected combined course in Sidebar shows its Info tooltip", async () => {
+    const combinedNode = {
+      ...testData.shapes.find(shape => shape.id_ === "aaa404y1"),
+      text: [
+        { graph: 1, rId: "text500", text: "AAA501H1/", pos: [300, 165], fill: "" },
+        { graph: 1, rId: "text501", text: "AAA502H1", pos: [300, 180], fill: "" },
+      ],
+      id_: "aaa501h1aaa502h1",
+    }
+    fetchMock.get("http://localhost/get-json-data?graphName=Combined+Graph", {
+      ...testData,
+      shapes: [...testData.shapes, combinedNode],
+    })
+    render(
+      <Graph
+        graphName="Combined Graph"
+        start_blank={false}
+        incrementFCECount={() => {}}
+      />
+    )
+    await screen.findByText("AAA502H1")
+
+    const user = userEvent.setup()
+    await user.click(screen.getByTestId("test-sidebar-button"))
+    await user.click(screen.getByText("AAA502H1"))
+    const selectedCourse = screen.getByTestId("test AAA502H1")
+    await user.hover(selectedCourse)
+    const infoBox = screen.getByRole("button", {
+      name: "More information about AAA501H1/AAA502H1",
+    })
+    expect(infoBox.classList.contains("tooltip-group-display")).toBe(true)
+    await user.unhover(selectedCourse)
+    expect(screen.getByTestId("aaa501h1aaa502h1")).not.toBeNull()
+  })
+
   it("Pressing Enter on a course result in Sidebar search selects the course", async () => {
     await TestGraph.build()
     const user = userEvent.setup()
