@@ -23,6 +23,7 @@
 
 ### 🐛 Bug fixes
 
+- Fixed courses selected without their prerequisites missing from the sidebar's selected courses list after reloading the page
 - Fixed the graph crashing when hovering over a selected combined course (e.g. "STA255H1/STA257H1") in the sidebar
 - Fixed the hidden Info tooltip on the graph still catching clicks and opening the course popup
 - Fixed the export modal not loading the graph or timetable image when opened

@@ -683,6 +683,14 @@ describe("Dependency Highlighting", () => {
     expect(screen.getByTestId("aaa501h1aaa502h1")).not.toBeNull()
   })
 
+  it("Lists stored courses selected without their prerequisites in Sidebar", async () => {
+    localStorage.setItem("aaa102", "active")
+    localStorage.setItem("aaa201", "overridden")
+    await TestGraph.build()
+    expect(screen.getByTestId("test AAA102")).not.toBeNull()
+    expect(screen.getByTestId("test AAA201")).not.toBeNull()
+  })
+
   it("Pressing Enter on a course result in Sidebar search selects the course", async () => {
     await TestGraph.build()
     const user = userEvent.setup()

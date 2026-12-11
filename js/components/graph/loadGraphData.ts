@@ -113,8 +113,8 @@ export function loadGraphData(data: GraphRawData): LoadedGraphData {
       inEdgesObj[node.id_] = []
       childrenObj[node.id_] = []
       outEdgesObj[node.id_] = []
-      // Quickly adding any active nodes from local storage into the selected nodes
-      if (localStorage.getItem(node.id_) === "active") {
+      // Quickly adding any selected nodes from local storage into the selected nodes
+      if (["active", "overridden"].includes(localStorage.getItem(node.id_) ?? "")) {
         storedNodes.add(node.text[node.text.length - 1].text)
       }
 
