@@ -11,6 +11,7 @@
 - Described each course on the graph to screen readers by its status (e.g. "Selected, some prerequisites missing"), which was previously shown only by its colour and border
 - Made the courses on the graph work with the keyboard: each course can be reached with Tab, is selected with Enter/Space, shows its missing prerequisites and Info tooltip while focused, and is panned into view when focused
 - Made the sidebar's selected courses and search results work with the keyboard and screen readers: selected courses open their information with Enter/Space, and search results select their course with Enter/Space and announce whether it is selected
+- Added a background colour to the sidebar's selected courses and search results on hover
 - Added an accessible name and description to the graph SVG, labelled its course areas and courses groups, labelled each course with its text, and hid decorative parts (arrows, and/or nodes, region shapes, and shadow and blur effects) from screen readers
 - Added alt text to the graph and timetable images in the export modal, naming the timetable's session (e.g. "Exported image of your Fall timetable")
 - Made the graph's Info tooltip screen reader and keyboard accessible (labelled with its course, hidden from screen readers while not shown, and opened with Enter/Space)

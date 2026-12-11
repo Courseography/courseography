@@ -648,6 +648,15 @@ div.sidebar.collapsed {
   vertical-align: middle;
 }
 
+.course-selection .sidebar-course-button {
+  padding: 2px;
+}
+
+.course-selection .sidebar-course-button:hover,
+.dropdown-item .sidebar-course-button:hover {
+  background-color: var(--light-hover-color);
+}
+
 .dropdown-item .sidebar-course-button {
   width: 100%;
 }
