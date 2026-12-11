@@ -1,6 +1,6 @@
 import React from "react"
 import TestGraph from "./TestGraph"
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { ZOOM_INCREMENT, KEYBOARD_PANNING_INCREMENT } from "../Graph"
 import { Graph } from "../Graph"
 import { getGraphA11yDescription } from "../a11y"
@@ -81,18 +81,18 @@ describe("Graph accessibility", () => {
     expect(label.hasAttribute("aria-hidden")).toBe(false)
   })
 
-  it("labels each course and hybrid node with its text, as a single image", async () => {
+  it("labels each course and hybrid node with its text, as a single button or image", async () => {
     await TestGraph.build()
     const courseNode = document.querySelector("#nodes .node")
     const hybridNode = document.querySelector("#nodes .hybrid")
     expect(hybridNode).not.toBeNull()
+    expect(courseNode.getAttribute("role")).toBe("button")
+    expect(hybridNode.getAttribute("role")).toBe("img")
     for (const node of [courseNode, hybridNode]) {
-      // The img role stops screen readers from navigating into the node's contents
-      expect(node.getAttribute("role")).toBe("img")
       const text = [...node.querySelectorAll("text")].map(t => t.textContent).join("")
       expect(node.getAttribute("aria-label")).toBe(text)
     }
-    expect(screen.getByRole("img", { name: "AAA100" }).id).toBe("aaa100")
+    expect(screen.getByRole("button", { name: "AAA100" }).id).toBe("aaa100")
   })
 
   it("describes each course's status, and not the hybrid nodes'", async () => {
@@ -143,12 +143,152 @@ describe("Graph accessibility", () => {
     const spotlights = document.querySelectorAll(".spotlight, .spotlight-focus")
     expect(spotlights.length).toBeGreaterThan(0)
     spotlights.forEach(spotlight =>
-      expect(spotlight.closest('[role="img"]')).not.toBeNull()
+      expect(spotlight.closest('[role="button"]')).not.toBeNull()
     )
   })
 })
 
 const getViewBox = () => document.querySelector("#main-graph").getAttribute("viewBox")
+
+describe("Course node keyboard access", () => {
+  const courseButton = name => screen.getByRole("button", { name })
+
+  it("makes each course a toggle button in the Tab order, and not the hybrid nodes", async () => {
+    await TestGraph.build()
+    const aaa100 = courseButton("AAA100")
+    expect(aaa100.getAttribute("tabindex")).toBe("0")
+    expect(aaa100.getAttribute("aria-pressed")).toBe("false")
+    expect(document.querySelector("#nodes .hybrid").hasAttribute("tabindex")).toBe(
+      false
+    )
+  })
+
+  it("reaches the courses with Tab", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    const firstCourse = document.querySelector("#nodes .node")
+    for (let i = 0; i < 50 && document.activeElement !== firstCourse; i++) {
+      await user.tab()
+    }
+    expect(document.activeElement).toBe(firstCourse)
+  })
+
+  it.each([
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ])(
+    "selects and deselects a course when %s is pressed on it",
+    async (_keyName, key) => {
+      const user = userEvent.setup()
+      await TestGraph.build()
+      const aaa100 = courseButton("AAA100")
+      aaa100.focus()
+      await user.keyboard(key)
+      expect(aaa100.classList.contains("active")).toBe(true)
+      expect(aaa100.getAttribute("aria-pressed")).toBe("true")
+      expect(screen.getByTestId("test AAA100")).not.toBeNull()
+      await user.keyboard(key)
+      expect(aaa100.classList.contains("takeable")).toBe(true)
+      expect(aaa100.getAttribute("aria-pressed")).toBe("false")
+    }
+  )
+
+  it.each([
+    ["Cmd", "{Meta>}{Enter}{/Meta}"],
+    ["Ctrl", "{Control>}{Enter}{/Control}"],
+    ["Alt", "{Alt>}{Enter}{/Alt}"],
+  ])(
+    "doesn't select a course when Enter is pressed with %s",
+    async (_keyName, keys) => {
+      const user = userEvent.setup()
+      await TestGraph.build()
+      const aaa100 = courseButton("AAA100")
+      aaa100.focus()
+      await user.keyboard(keys)
+      expect(aaa100.getAttribute("aria-pressed")).toBe("false")
+      expect(screen.queryByTestId("test AAA100")).toBeNull()
+    }
+  )
+
+  it("selects a course only once when Enter is held down", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    const aaa100 = courseButton("AAA100")
+    aaa100.focus()
+    // Holding Enter sends a second keydown with `repeat`, which would deselect it again
+    await user.keyboard("{Enter>2}")
+    expect(aaa100.classList.contains("active")).toBe(true)
+  })
+
+  it("shows a course's missing prerequisites and Info tooltip while it's focused", async () => {
+    await TestGraph.build()
+    // AAA201 and AAA102 => AAA303
+    const aaa303 = courseButton("AAA303")
+    act(() => aaa303.focus())
+    expect(aaa303.querySelector(".spotlight")).not.toBeNull()
+    expect(document.getElementById("aaa201").classList.contains("missing")).toBe(true)
+    const infoBox = screen.getByRole("button", {
+      name: "More information about AAA303",
+    })
+    expect(infoBox.classList.contains("tooltip-group-display")).toBe(true)
+
+    act(() => aaa303.blur())
+    expect(aaa303.querySelector(".spotlight")).toBeNull()
+    expect(document.getElementById("aaa201").classList.contains("missing")).toBe(false)
+  })
+
+  it("doesn't focus a course when it's clicked", async () => {
+    const user = userEvent.setup()
+    await TestGraph.build()
+    const aaa100 = courseButton("AAA100")
+    await user.click(aaa100)
+    expect(aaa100.classList.contains("active")).toBe(true)
+    expect(document.activeElement).not.toBe(aaa100)
+  })
+
+  /**
+   * jsdom doesn't lay out the page, so gives the graph a 500x400 pixel view showing one
+   * graph unit per pixel, and puts AAA100 at the given position on the screen.
+   * @return the viewBox's x and y before AAA100 is focused
+   */
+  const layOutGraph = aaa100Rect => {
+    const svg = document.querySelector("#main-graph")
+    const [x, y, , height] = getViewBox().split(" ").map(Number)
+    Object.defineProperty(document.getElementById("react-graph"), "clientHeight", {
+      value: 400,
+    })
+    Object.defineProperty(svg, "viewBox", { value: { baseVal: { height } } })
+    svg.getScreenCTM = () => ({ a: 1 })
+    svg.getBoundingClientRect = () => ({ left: 0, right: 500, top: 0, bottom: 400 })
+    courseButton("AAA100").getBoundingClientRect = () => aaa100Rect
+    return [x, y]
+  }
+
+  it.each([
+    ["right", { left: 480, right: 530, top: 100, bottom: 130 }, 50, 0],
+    ["left", { left: -30, right: 20, top: 100, bottom: 130 }, -50, 0],
+    ["bottom", { left: 100, right: 150, top: 380, bottom: 410 }, 0, 30],
+    ["top", { left: 100, right: 150, top: -20, bottom: 10 }, 0, -40],
+  ])(
+    "pans a focused course past the %s edge just far enough to be in view",
+    async (_edge, aaa100Rect, dx, dy) => {
+      await TestGraph.build()
+      const [x, y] = layOutGraph(aaa100Rect)
+      act(() => courseButton("AAA100").focus())
+      const [newX, newY] = getViewBox().split(" ").map(Number)
+      expect(newX).toBeCloseTo(x + dx)
+      expect(newY).toBeCloseTo(y + dy)
+    }
+  )
+
+  it("doesn't pan to a focused course that's already in view", async () => {
+    await TestGraph.build()
+    layOutGraph({ left: 100, right: 150, top: 100, bottom: 130 })
+    const viewBox = getViewBox()
+    act(() => courseButton("AAA100").focus())
+    expect(getViewBox()).toBe(viewBox)
+  })
+})
 
 describe("Graph controls", () => {
   it("gives the zoom and reset buttons accessible names", async () => {
@@ -513,7 +653,10 @@ describe("Dependency Highlighting", () => {
     const user = userEvent.setup()
     await user.click(screen.getByTestId("test-sidebar-button"))
     await user.type(screen.getByTestId("test-search-bar"), "AAA303")
-    const searchResult = screen.getByRole("button", { name: "AAA303" })
+    const searchResult = within(screen.getByTestId("test-searchDropdown")).getByRole(
+      "button",
+      { name: "AAA303" }
+    )
     expect(searchResult.getAttribute("aria-pressed")).toBe("false")
     searchResult.focus()
     await user.keyboard("{Enter}")

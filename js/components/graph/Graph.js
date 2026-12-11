@@ -33,6 +33,7 @@ import {
 
 const ZOOM_INCREMENT = 0.01
 const KEYBOARD_PANNING_INCREMENT = 10
+const PAN_INTO_VIEW_MARGIN = 20
 const ZOOM_ENUM = {
   ZOOM_OUT: -1,
   ZOOM_IN: 1,
@@ -291,6 +292,77 @@ export class Graph extends React.Component {
       buttonHover: false,
       isMouseOnNode: false,
     })
+  }
+
+  /**
+   * Lets keyboard users select a course with Enter or Space, like a click.
+   * @param {React.KeyboardEvent} event
+   */
+  nodeKeyDown = event => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
+      return
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      this.nodeClick(event)
+    }
+  }
+
+  /**
+   * Shows a course's missing prerequisites and Info tooltip when it gets keyboard
+   * focus, like hovering it, and pans the graph so the course is in view.
+   * @param {React.FocusEvent} event
+   */
+  nodeFocus = event => {
+    this.nodeMouseEnter(event)
+    this.panNodeIntoView(event.currentTarget)
+  }
+
+  /**
+   * Hides a course's missing prerequisites and Info tooltip when it loses focus.
+   * @param {React.FocusEvent} event
+   */
+  nodeBlur = event => {
+    this.nodeMouseLeave(event)
+  }
+
+  /**
+   * If a node is out of view, pans the graph the minimal amount to bring it into view,
+   * with a margin from the edge. Nodes already in view don't move the graph. The graph
+   * is panned by changing its viewBox, so browsers don't scroll focused nodes into view.
+   * @param {SVGGElement} node
+   */
+  panNodeIntoView = node => {
+    const svg = node.ownerSVGElement
+    const screenMatrix = svg?.getScreenCTM?.()
+    const container = document.getElementById("react-graph")
+    if (!screenMatrix || !container || container.clientHeight === 0) {
+      return
+    }
+
+    const nodeRect = node.getBoundingClientRect()
+    const svgRect = svg.getBoundingClientRect()
+    const offset = (nodeStart, nodeEnd, viewStart, viewEnd) => {
+      if (nodeStart < viewStart + PAN_INTO_VIEW_MARGIN) {
+        return nodeStart - (viewStart + PAN_INTO_VIEW_MARGIN)
+      }
+      if (nodeEnd > viewEnd - PAN_INTO_VIEW_MARGIN) {
+        return nodeEnd - (viewEnd - PAN_INTO_VIEW_MARGIN)
+      }
+      return 0
+    }
+    const dx = offset(nodeRect.left, nodeRect.right, svgRect.left, svgRect.right)
+    const dy = offset(nodeRect.top, nodeRect.bottom, svgRect.top, svgRect.bottom)
+    if (dx === 0 && dy === 0) {
+      return
+    }
+
+    const panPerPixel =
+      container.clientHeight / (svg.viewBox.baseVal.height * screenMatrix.a)
+    this.setState(prevState => ({
+      horizontalPanFactor: prevState.horizontalPanFactor + dx * panPerPixel,
+      verticalPanFactor: prevState.verticalPanFactor + dy * panPerPixel,
+    }))
   }
 
   /**
@@ -829,7 +901,6 @@ export class Graph extends React.Component {
               status={nodesStatus[entry.id_].status}
               transform={formatTransform(entry.transform)}
               onWheel={onWheel}
-              onKeydown={onKeyDown}
               nodeDropshadowFilter={nodeDropshadowFilter}
             />
           )
@@ -859,7 +930,9 @@ export class Graph extends React.Component {
               onMouseLeave={nodeMouseLeave}
               onMouseDown={nodeMouseDown}
               onWheel={onWheel}
-              onKeydown={onKeyDown}
+              onKeyDown={onKeyDown}
+              onFocus={this.nodeFocus}
+              onBlur={this.nodeBlur}
               nodeDropshadowFilter={nodeDropshadowFilter}
             />
           )
@@ -1055,7 +1128,7 @@ export class Graph extends React.Component {
             this.nodeMouseEnter,
             this.nodeMouseLeave,
             this.nodeMouseDown,
-            this.onKeyDown,
+            this.nodeKeyDown,
             this.onWheel,
             this.state.nodesStatus,
             this.state.nodesJSON,

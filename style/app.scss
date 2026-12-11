@@ -935,6 +935,10 @@ g.node > rect {
   stroke: var(--color-black);
 }
 
+g.node:focus {
+  outline: none;
+}
+
 g.hybrid {
   cursor: default;
 }

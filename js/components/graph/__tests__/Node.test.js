@@ -141,6 +141,7 @@ describe("Course Node", () => {
             width: 65,
           },
         ],
+        width: 65,
       },
       childs: ["csc148"],
       className: "node",
