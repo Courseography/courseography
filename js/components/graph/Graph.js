@@ -227,10 +227,8 @@ export class Graph extends React.Component {
     let courseId
     if (currTarg.tagName === "g") {
       courseId = currTarg.id
-    } else if (currTarg.tagName === "LI") {
+    } else if (currTarg.tagName === "LI" || currTarg.tagName === "DIV") {
       courseId = currTarg.getAttribute("data-node-id")
-    } else if (currTarg.tagName === "DIV") {
-      courseId = currTarg.childNodes[0].textContent.toLowerCase()
     } else {
       throw new Error("Invalid Element Type!")
     }
@@ -271,10 +269,8 @@ export class Graph extends React.Component {
     let courseId
     if (currTarg.tagName === "g") {
       courseId = currTarg.id
-    } else if (currTarg.tagName === "LI") {
+    } else if (currTarg.tagName === "LI" || currTarg.tagName === "DIV") {
       courseId = currTarg.getAttribute("data-node-id")
-    } else if (currTarg.tagName === "DIV") {
-      courseId = currTarg.childNodes[0].textContent.toLowerCase()
     } else {
       throw new Error("Invalid Element Type!")
     }

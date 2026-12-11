@@ -132,6 +132,7 @@ export default function Sidebar({
                 courseClick?.(courseIdFromLabel(course))
               }}
               className="course-selection"
+              data-node-id={courseIdFromLabel(course)}
               onMouseEnter={onHover}
               onMouseLeave={onMouseLeave}
             >
