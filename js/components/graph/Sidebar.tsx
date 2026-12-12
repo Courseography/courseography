@@ -140,6 +140,7 @@ export default function Sidebar({
                 type="button"
                 className="sidebar-course-button"
                 aria-label={`More information about ${course}`}
+                title={course}
               >
                 {course}
               </button>

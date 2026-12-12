@@ -313,6 +313,15 @@ describe("Sidebar course buttons", () => {
     ).toBe("CSC108H1")
   })
 
+  it("shows each selected course's full name when hovering over its button", () => {
+    renderSidebar()
+    expect(
+      screen
+        .getByRole("button", { name: "More information about CSC108H1" })
+        .getAttribute("title")
+    ).toBe("CSC108H1")
+  })
+
   it.each([
     ["Enter", "{Enter}"],
     ["Space", " "],

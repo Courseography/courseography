@@ -643,13 +643,18 @@ div.sidebar.collapsed {
   outline-offset: -2px;
 }
 
-.course-selection .sidebar-course-button,
-.course-selection .graph-control-button {
-  vertical-align: middle;
+.course-selection {
+  display: flex;
 }
 
 .course-selection .sidebar-course-button {
+  flex: 1;
+  font-size: 16px;
+  overflow: hidden;
   padding: 2px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .course-selection .sidebar-course-button:hover,
