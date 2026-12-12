@@ -895,6 +895,7 @@ export class Graph extends React.Component {
               parents={connections.parents[entry.id_]}
               childs={connections.children[entry.id_]}
               status={nodesStatus[entry.id_].status}
+              a11yStatus={computeNodeStatus(this.state, entry.id_)}
               transform={formatTransform(entry.transform)}
               onWheel={onWheel}
               nodeDropshadowFilter={nodeDropshadowFilter}
