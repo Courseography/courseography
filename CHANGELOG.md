@@ -9,6 +9,7 @@
 - Made the graph's zoom, reset view and sidebar buttons keyboard and screen reader accessible (accessible names, visible focus outlines, and activation with Enter/Space)
 - Made the sidebar's remove ("X") buttons for selected courses work with the keyboard and gave them accessible names (e.g. "Remove CSC108H1"), and added a visible focus outline to the Reset Selections button
 - Described each course on the graph to screen readers by its status (e.g. "Selected, some prerequisites missing"), which was previously shown only by its colour and border
+- Described each hybrid node on the graph to screen readers by whether its courses are selected ("Course(s) selected" or "Course(s) missing")
 - Made the courses on the graph work with the keyboard: each course can be reached with Tab, is selected with Enter/Space, shows its missing prerequisites and Info tooltip while focused, and is panned into view when focused
 - Made the sidebar's selected courses and search results work with the keyboard and screen readers: selected courses open their information with Enter/Space, and search results select their course with Enter/Space and announce whether it is selected
 - Added a background colour to the sidebar's selected courses and search results on hover

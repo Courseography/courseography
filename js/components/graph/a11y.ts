@@ -23,6 +23,11 @@ export const GRAPH_A11Y_TEXT = {
     takeable: "Not selected, all prerequisites satisfied",
     inactive: "Not selected, some prerequisites missing",
   },
+  /** Descriptions of a hybrid node's status, based on the courses in its text */
+  hybridStatusDescriptions: {
+    active: "Course(s) selected",
+    inactive: "Course(s) missing",
+  },
 } as const
 
 /**
@@ -61,6 +66,17 @@ export function getInfoBoxA11yLabel(courseLabel: string): string {
  */
 export function getNodeA11yDescription(status: NodeStatus): string {
   return GRAPH_A11Y_TEXT.nodeStatusDescriptions[status]
+}
+
+/**
+ * Returns the accessible description of a hybrid node's status, e.g. "Course(s) missing".
+ * A hybrid node is active when the courses in its text are selected.
+ * @param status The hybrid node's status, as computed from the selected courses
+ */
+export function getHybridA11yDescription(status: NodeStatus): string {
+  return status === "active"
+    ? GRAPH_A11Y_TEXT.hybridStatusDescriptions.active
+    : GRAPH_A11Y_TEXT.hybridStatusDescriptions.inactive
 }
 
 /** Number of area names given as examples in the graph's description */

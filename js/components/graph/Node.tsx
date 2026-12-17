@@ -1,6 +1,10 @@
 import React from "react"
 import type { GraphNodeJSON } from "./types"
-import { getNodeA11yDescription, getNodeA11yLabel } from "./a11y"
+import {
+  getHybridA11yDescription,
+  getNodeA11yDescription,
+  getNodeA11yLabel,
+} from "./a11y"
 import type { NodeStatus } from "./graphState"
 
 interface NodeProps {
@@ -134,7 +138,13 @@ export default function Node(props: NodeProps) {
       {...a11yAttrs}
       aria-label={getNodeA11yLabel(props.JSON.text.map(textTag => textTag.text))}
     >
-      {props.a11yStatus && <desc>{getNodeA11yDescription(props.a11yStatus)}</desc>}
+      {props.a11yStatus && (
+        <desc>
+          {props.hybrid
+            ? getHybridA11yDescription(props.a11yStatus)
+            : getNodeA11yDescription(props.a11yStatus)}
+        </desc>
+      )}
       {ellipse}
       <rect
         {...rectAttrs}
