@@ -21,7 +21,7 @@ export function TimetableRow({
 }: TimetableRowProps): JSX.Element {
   const tableData = [];
   const dummyCell = (
-    <td key="timetable-dummy-cell" className="timetable-dummy-cell"></td>
+    <td className="timetable-dummy-cell"></td>
   );
   const currTime = time;
   const currSess = session;
@@ -98,9 +98,11 @@ export function TimetableRow({
 
     // Adjust the order at which these cells are rendered
     if (currSess === "F") {
+      tableData.unshift(dummyCell);
       tableData.unshift(timeCell);
       tableData.unshift(dummyCell);
     } else if (currSess === "S") {
+      tableData.push(dummyCell);
       tableData.push(timeCell);
       tableData.push(dummyCell);
     }
@@ -108,7 +110,9 @@ export function TimetableRow({
     // Adjust the order at which these cells are rendered
     if (session === "F") {
       tableData.unshift(dummyCell);
+      tableData.unshift(dummyCell);
     } else if (session === "S") {
+      tableData.push(dummyCell);
       tableData.push(dummyCell);
     }
   }
