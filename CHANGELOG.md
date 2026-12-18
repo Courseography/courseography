@@ -36,6 +36,7 @@
 - Fixed "Zoom to Fit" button: resolved sidebar overlap and enabled view reset for single-marker maps
 - Fixed Y courses appearing duplicated on the timetable on the grid page
 - Fixed several CSS alignment issues on the grid page
+- Fixed CSS for course code display in course info modal
 
 ### 🔧 Internal changes
 

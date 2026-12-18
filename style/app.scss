@@ -643,7 +643,7 @@ div.sidebar.collapsed {
   outline-offset: -2px;
 }
 
-.course-selection {
+div.course-selection {
   display: flex;
 }
 
@@ -1167,7 +1167,7 @@ path.missing {
 
 #filter-container > form {
   /* background    : url("/static/res/ico/search.png") no-repeat right center; */
-  margin: 0 0 0;
+  margin: 0;
   padding-right: 10px;
 }
 
