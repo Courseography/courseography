@@ -6,6 +6,14 @@
 
 ### ✨ New features/enhancements
 
+### 🐛 Bug fixes
+
+### 🔧 Internal changes
+
+## [0.8.2] - 2026-12-18
+
+### ✨ New features/enhancements
+
 - Made the graph's zoom, reset view and sidebar buttons keyboard and screen reader accessible (accessible names, visible focus outlines, and activation with Enter/Space)
 - Made the sidebar's remove ("X") buttons for selected courses work with the keyboard and gave them accessible names (e.g. "Remove CSC108H1"), and added a visible focus outline to the Reset Selections button
 - Described each course on the graph to screen readers by its status (e.g. "Selected, some prerequisites missing"), which was previously shown only by its colour and border
